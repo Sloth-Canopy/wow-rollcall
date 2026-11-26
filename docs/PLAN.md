@@ -73,8 +73,14 @@ Install steps, command list, screenshot placeholders.
 
 ## Dev workflow (goes into DEV.md at M2)
 
-**Game AddOns folder (found, please confirm):**
+**Game AddOns folder (confirmed 2026-11-25):**
 `/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/`
+(Windows: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`)
+
+**CurseForge:** the other addons in that folder are managed by the CurseForge app. RollCall
+is copied in by hand, so CurseForge should just list it as an unmanaged addon and leave it
+alone. `deploy.sh` only ever writes inside `AddOns/RollCall/`, never touches the other
+folders. BugSack and BugGrabber can be installed through CurseForge like everything else.
 
 **Why a copy script and not a symlink:** the game runs on Windows and cannot follow a link
 that points into the WSL filesystem. The alternatives are moving the repo onto `/mnt/c`
