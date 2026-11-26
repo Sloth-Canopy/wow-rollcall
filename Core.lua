@@ -6,7 +6,7 @@
 local addonName, ns = ...
 
 ns.name = addonName
-ns.version = "0.2.0"
+ns.version = "0.3.0"
 
 -- ---------------------------------------------------------------- settings
 
@@ -84,10 +84,6 @@ local function OnOff(value)
     return value and "on" or "off"
 end
 
-local function NotYet(what)
-    ns.Print(what .. " isn't built yet.")
-end
-
 local commands = {}
 
 commands.help = function()
@@ -155,7 +151,9 @@ commands.clear = function()
     ns.Tracker:Clear()
 end
 
-commands.history = function() NotYet("the history view") end
+commands.history = function()
+    ns.UI:ToggleHistory()
+end
 
 -- The game finds slash commands by convention: SLASH_<NAME>1, SLASH_<NAME>2, ... are the
 -- typed forms, and SlashCmdList["<NAME>"] is the function they run. These globals are

@@ -104,7 +104,7 @@ Grows with each milestone. Tick through the sections that exist so far.
 - [ ] Drag the panel, `/reload`, `/rc test`: it reappears where you left it
 - [ ] `/rc lock` stops dragging; `/rc reset` puts it back; `/rc clear` or the X empties it
 
-### Real rolls (M4) — not built yet
+### Real rolls (M4) — built, needs a dungeon run
 
 - [ ] Dungeon with group loot on, `/rc debug on`: a boss drop shows a correct card
 - [ ] A trash drop shows a card (answers SPEC open question 1)
@@ -112,9 +112,10 @@ Grows with each milestone. Tick through the sections that exist so far.
 - [ ] No errors while rolling during combat (open question 3)
 - [ ] Blizzard's own roll popup still works as normal
 
-### Polish (M5) — not built yet
+### Polish (M5)
 
 - [ ] Finished cards fade after the linger time
-- [ ] `/rc history` lists finished rolls and survives `/reload`
-- [ ] Drag the panel, `/reload`: it stays put. `/rc lock` stops dragging. `/rc reset` recentres it
+- [ ] `/rc history` (or the History button) lists finished rolls, newest first, and survives `/reload`
+- [ ] Hovering a history line shows who picked what; the X or "Rolls" goes back
+- [ ] `/rc linger 3` makes finished cards go away sooner
 - [ ] `/rc summary on` prints one line per finished roll, to you only

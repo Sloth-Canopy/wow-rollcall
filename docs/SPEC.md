@@ -65,9 +65,9 @@ Per card:
    The winner's row is highlighted.
 5. A finished card stays for **15 seconds** (configurable), then fades out.
 
-**History view:** the `[H]` button (or `/rc history`) switches the panel to a scrollable
-list of the last **20** finished rolls (configurable), newest first: item, winner, roll.
-Hover a line for the full per-player breakdown.
+**History view:** the History button (or `/rc history`) switches the panel to a list of the
+last **20** finished rolls, newest first: item, winner, roll. Hover a line for the full
+per-player breakdown. (Not scrollable: 20 lines fit on the panel as they are.)
 
 The panel hides itself when there is nothing to show (no active rolls, history closed).
 

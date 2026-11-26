@@ -1,6 +1,9 @@
 -- RollCall: UI
--- The panel. Draws one card per roll in the Tracker: the item, a row per player, and a
--- status line (who is still to roll, or who won). Redraws whenever the Tracker changes.
+-- The panel. Two views:
+--   rolls:   one card per roll in the Tracker (the item, a row per player, a status line).
+--            Finished cards stay for the linger time, then fade out.
+--   history: one line per finished roll, newest first.
+-- Redraws whenever the Tracker changes.
 local _, ns = ...
 
 local UI = {}
@@ -14,6 +17,8 @@ local ROW_HEIGHT = 16
 local CARD_TOP = 6                              -- gap above the item icon
 local ROWS_TOP = CARD_TOP + ICON_SIZE + 4       -- where the player rows start
 local UNKNOWN_ICON = 134400                     -- the red question mark
+local FADE_SECONDS = 1.5                        -- fade-out after the linger time
+local TICK_SECONDS = 0.1
 
 -- How each choice is drawn. The atlases are the icons Blizzard's own loot window uses.
 local CHOICES = {
@@ -28,6 +33,9 @@ ns.CHOICES = CHOICES
 
 local panel
 local cards = {}
+local historyLines = {}
+local showingHistory = false
+local ticker
 
 -- ---------------------------------------------------------------- helpers
 
@@ -45,7 +53,20 @@ local function ItemIcon(itemLink)
     return icon or UNKNOWN_ICON
 end
 
--- The line under the item name.
+local function ChoiceText(player)
+    local text = (CHOICES[player.choice] or CHOICES.none).label
+    if player.roll then text = text .. " " .. player.roll end
+    return text
+end
+
+local function Winner(roll)
+    if roll.winner then return roll.winner end
+    for _, player in ipairs(roll.players) do
+        if player.isWinner then return player end
+    end
+end
+
+-- The line under the item name. Also used for the chat summary.
 local function StatusText(roll)
     if roll.result == "allPassed" then
         return "|cffff5555Everyone passed|r"
@@ -53,11 +74,9 @@ local function StatusText(roll)
     if roll.result == "cancelled" then
         return "|cff999999Roll cancelled|r"
     end
-    if roll.winner then
-        local winner = roll.winner
-        local text = ColoredName(winner) .. " won - " .. CHOICES[winner.choice].label
-        if winner.roll then text = text .. " " .. winner.roll end
-        return text
+    local winner = Winner(roll)
+    if winner then
+        return ColoredName(winner) .. " won - " .. ChoiceText(winner)
     end
     if roll.isTied then
         return "|cffffd100Tied|r"
@@ -72,6 +91,15 @@ local function StatusText(roll)
     return "|cff999999Rolling...|r"
 end
 
+-- 1 while a card is fresh, dropping to 0 over FADE_SECONDS once its linger time is up.
+-- nil means the card's time is over.
+local function CardAlpha(roll, now)
+    if not roll.finishedAt then return 1 end
+    local left = ns.db.linger + FADE_SECONDS - (now - roll.finishedAt)
+    if left <= 0 then return nil end
+    return math.min(1, left / FADE_SECONDS)
+end
+
 -- ---------------------------------------------------------------- panel
 
 function UI:ApplyPosition()
@@ -84,6 +112,11 @@ function UI:ApplyPosition()
     else
         panel:SetPoint("TOPLEFT", UIParent, "CENTER", 220, 180)
     end
+end
+
+function UI:ToggleHistory()
+    showingHistory = not showingHistory
+    UI:Refresh()
 end
 
 local function CreatePanel()
@@ -113,23 +146,43 @@ local function CreatePanel()
         UI:ApplyPosition()
     end)
 
-    local title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-    title:SetPoint("TOPLEFT", PAD, -7)
-    title:SetText("RollCall")
+    frame.title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    frame.title:SetPoint("TOPLEFT", PAD, -7)
 
+    -- X: in the rolls view it clears the panel; in the history view it goes back.
     local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     close:SetSize(20, 20)
     close:SetPoint("TOPRIGHT", -2, -2)
     close:SetScript("OnClick", function()
-        ns.Test:Stop()
-        ns.Tracker:Clear()
+        if showingHistory then
+            UI:ToggleHistory()
+        else
+            ns.Test:Stop()
+            ns.Tracker:Clear()
+        end
     end)
+
+    -- Text button that switches between the two views.
+    local toggle = CreateFrame("Button", nil, frame)
+    toggle:SetSize(56, 16)
+    toggle:SetPoint("TOPRIGHT", -24, -5)
+    toggle.text = toggle:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    toggle.text:SetAllPoints()
+    toggle.text:SetJustifyH("RIGHT")
+    toggle:SetScript("OnClick", function()
+        UI:ToggleHistory()
+    end)
+    frame.toggle = toggle
+
+    frame.empty = frame:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    frame.empty:SetPoint("TOPLEFT", PAD, -TITLE_HEIGHT - 2)
+    frame.empty:SetText("No finished rolls yet.")
 
     frame:Hide()
     return frame
 end
 
--- ---------------------------------------------------------------- cards
+-- ---------------------------------------------------------------- cards (rolls view)
 
 local function CreateRow(card)
     local row = CreateFrame("Frame", nil, card)
@@ -154,6 +207,27 @@ local function CreateRow(card)
     return row
 end
 
+-- Shows the item tooltip on hover and links the item on shift-click.
+-- getLink() returns the item link the button currently stands for.
+local function MakeItemButton(button, getLink)
+    button:SetScript("OnEnter", function(self)
+        local link = getLink()
+        if not link then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetHyperlink(link)
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
+    button:SetScript("OnClick", function()
+        local link = getLink()
+        if link and IsModifiedClick() then
+            HandleModifiedItemClick(link)
+        end
+    end)
+end
+
 local function CreateCard()
     local card = CreateFrame("Frame", nil, panel)
     card:SetWidth(WIDTH - 2 * PAD)
@@ -165,24 +239,10 @@ local function CreateCard()
     line:SetPoint("TOPLEFT")
     line:SetPoint("TOPRIGHT")
 
-    -- A button so it can show the item tooltip and take shift-clicks.
     card.item = CreateFrame("Button", nil, card)
     card.item:SetSize(ICON_SIZE, ICON_SIZE)
     card.item:SetPoint("TOPLEFT", 0, -CARD_TOP)
-    card.item:SetScript("OnEnter", function(self)
-        if not card.itemLink then return end
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetHyperlink(card.itemLink)
-        GameTooltip:Show()
-    end)
-    card.item:SetScript("OnLeave", function()
-        GameTooltip:Hide()
-    end)
-    card.item:SetScript("OnClick", function()
-        if card.itemLink and IsModifiedClick() then
-            HandleModifiedItemClick(card.itemLink)
-        end
-    end)
+    MakeItemButton(card.item, function() return card.itemLink end)
 
     card.icon = card.item:CreateTexture(nil, "ARTWORK")
     card.icon:SetAllPoints()
@@ -252,11 +312,134 @@ local function RenderCard(card, roll)
     card:SetHeight(ROWS_TOP + #roll.players * ROW_HEIGHT + 6)
 end
 
+-- ---------------------------------------------------------------- history view
+
+local function HistoryResult(entry)
+    if entry.result == "allPassed" then return "|cffff5555passed|r" end
+    local winner = Winner(entry)
+    if not winner then return "|cff999999-|r" end
+    local text = ColoredName(winner)
+    if winner.roll then text = text .. " " .. winner.roll end
+    return text
+end
+
+local function CreateHistoryLine()
+    local line = CreateFrame("Button", nil, panel)
+    line:SetHeight(ROW_HEIGHT)
+
+    line.icon = line:CreateTexture(nil, "ARTWORK")
+    line.icon:SetSize(14, 14)
+    line.icon:SetPoint("LEFT", 0, 0)
+
+    line.result = line:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    line.result:SetPoint("RIGHT", 0, 0)
+    line.result:SetJustifyH("RIGHT")
+
+    line.item = line:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    line.item:SetPoint("LEFT", 18, 0)
+    line.item:SetPoint("RIGHT", line.result, "LEFT", -6, 0)
+    line.item:SetJustifyH("LEFT")
+    line.item:SetWordWrap(false)
+
+    -- Hover: who picked what. Shift-click: link the item.
+    line:SetScript("OnEnter", function(self)
+        local entry = self.entry
+        if not entry then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(entry.itemLink)
+        for _, player in ipairs(entry.players) do
+            GameTooltip:AddDoubleLine(ColoredName(player), ChoiceText(player), 1, 1, 1, 1, 1, 1)
+        end
+        if entry.time then
+            GameTooltip:AddLine(date("%b %d %H:%M", entry.time), 0.6, 0.6, 0.6)
+        end
+        GameTooltip:Show()
+    end)
+    line:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
+    line:SetScript("OnClick", function(self)
+        if self.entry and IsModifiedClick() then
+            HandleModifiedItemClick(self.entry.itemLink)
+        end
+    end)
+
+    return line
+end
+
+-- Draws the history lines; returns the y offset below the last one.
+local function RenderHistory()
+    local history = ns.db.history
+    local y = -TITLE_HEIGHT
+    for i, entry in ipairs(history) do
+        local line = historyLines[i]
+        if not line then
+            line = CreateHistoryLine()
+            line:SetPoint("TOPLEFT", panel, "TOPLEFT", PAD, -TITLE_HEIGHT - (i - 1) * ROW_HEIGHT)
+            line:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -PAD, -TITLE_HEIGHT - (i - 1) * ROW_HEIGHT)
+            historyLines[i] = line
+        end
+        line.entry = entry
+        line.icon:SetTexture(ItemIcon(entry.itemLink))
+        line.result:SetText(HistoryResult(entry))
+        local name = entry.itemLink
+        if entry.count and entry.count > 1 then name = name .. " x" .. entry.count end
+        line.item:SetText(name)
+        line:Show()
+        y = y - ROW_HEIGHT
+    end
+    for i = #history + 1, #historyLines do
+        historyLines[i]:Hide()
+    end
+    panel.empty:SetShown(#history == 0)
+    if #history == 0 then y = y - ROW_HEIGHT end
+    return y
+end
+
+-- ---------------------------------------------------------------- fade timer
+
+-- Runs only while a finished card is on the panel: fades cards whose linger time is up
+-- and removes them when the fade ends.
+local function Tick()
+    local now = GetTime()
+    local anyFinished = false
+    local expired
+    for i, roll in ipairs(ns.Tracker:List()) do
+        if roll.finishedAt then
+            anyFinished = true
+            local alpha = CardAlpha(roll, now)
+            if not alpha then
+                expired = expired or {}
+                expired[#expired + 1] = roll.key
+            elseif cards[i] and not showingHistory then
+                cards[i]:SetAlpha(alpha)
+            end
+        end
+    end
+    if expired then
+        for _, key in ipairs(expired) do
+            ns.Tracker:Remove(key)
+        end
+    end
+    if not anyFinished and ticker then
+        ticker:Cancel()
+        ticker = nil
+    end
+end
+
 -- ---------------------------------------------------------------- refresh
 
 function UI:Refresh()
     local rolls = ns.Tracker:List()
-    if #rolls == 0 then
+
+    for _, roll in ipairs(rolls) do
+        if roll.finishedAt and not ticker then
+            ticker = C_Timer.NewTicker(TICK_SECONDS, Tick)
+            break
+        end
+    end
+
+    if #rolls == 0 and not showingHistory then
         if panel then panel:Hide() end
         return
     end
@@ -266,21 +449,35 @@ function UI:Refresh()
         UI:ApplyPosition()
     end
 
-    local y = -TITLE_HEIGHT
-    for i, roll in ipairs(rolls) do
-        local card = cards[i]
-        if not card then
-            card = CreateCard()
-            cards[i] = card
+    panel.title:SetText(showingHistory and "RollCall - History" or "RollCall")
+    panel.toggle.text:SetText(showingHistory and "Rolls" or "History")
+
+    local y
+    if showingHistory then
+        for i = 1, #cards do cards[i]:Hide() end
+        y = RenderHistory()
+    else
+        for i = 1, #historyLines do historyLines[i]:Hide() end
+        panel.empty:Hide()
+
+        local now = GetTime()
+        y = -TITLE_HEIGHT
+        for i, roll in ipairs(rolls) do
+            local card = cards[i]
+            if not card then
+                card = CreateCard()
+                cards[i] = card
+            end
+            RenderCard(card, roll)
+            card:SetAlpha(CardAlpha(roll, now) or 0)
+            card:ClearAllPoints()
+            card:SetPoint("TOPLEFT", panel, "TOPLEFT", PAD, y)
+            card:Show()
+            y = y - card:GetHeight()
         end
-        RenderCard(card, roll)
-        card:ClearAllPoints()
-        card:SetPoint("TOPLEFT", panel, "TOPLEFT", PAD, y)
-        card:Show()
-        y = y - card:GetHeight()
-    end
-    for i = #rolls + 1, #cards do
-        cards[i]:Hide()
+        for i = #rolls + 1, #cards do
+            cards[i]:Hide()
+        end
     end
 
     panel:SetHeight(-y + PAD)
@@ -289,4 +486,11 @@ end
 
 ns.Tracker:OnChange(function()
     UI:Refresh()
+end)
+
+-- Optional chat line when a roll finishes (/rc summary on). Printed to you only.
+ns.Tracker:OnFinish(function(roll)
+    if ns.db.summary then
+        ns.Print(roll.itemLink .. ": " .. StatusText(roll))
+    end
 end)

@@ -2,7 +2,7 @@
 ## Title: RollCall
 ## Notes: Loot roll HUD: who rolled Need, Greed or Pass on each item, the roll numbers, and who won.
 ## Author: Sloth-Canopy
-## Version: 0.2.0
+## Version: 0.3.0
 ## Category: Item
 ## IconTexture: Interface\Icons\INV_Misc_Dice_01
 ## SavedVariables: RollCallDB
@@ -11,3 +11,4 @@ Core.lua
 Tracker.lua
 UI.lua
 TestData.lua
+Source.lua

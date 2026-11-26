@@ -21,6 +21,8 @@ ns.Tracker = Tracker
 local rolls = {}     -- key -> roll
 local order = {}     -- keys, oldest first
 local listeners = {}
+local finishListeners = {}
+local dismissed = {} -- keys of finished rolls already taken off the panel; late updates for them are ignored
 
 local function Changed()
     for i = 1, #listeners do
@@ -33,8 +35,39 @@ function Tracker:OnChange(handler)
     table.insert(listeners, handler)
 end
 
+-- Calls handler(roll) once when a roll finishes.
+function Tracker:OnFinish(handler)
+    table.insert(finishListeners, handler)
+end
+
+-- Saves a finished roll to the history list (newest first), as plain data.
+local function AddToHistory(roll)
+    local entry = {
+        itemLink = roll.itemLink,
+        count = roll.count,
+        result = roll.result,
+        time = time(),
+        players = {},
+    }
+    for i, player in ipairs(roll.players) do
+        entry.players[i] = {
+            name = player.name,
+            class = player.class,
+            choice = player.choice,
+            roll = player.roll,
+            isWinner = player.isWinner or nil,
+        }
+    end
+    local history = ns.db.history
+    table.insert(history, 1, entry)
+    while #history > ns.db.historySize do
+        table.remove(history)
+    end
+end
+
 -- Adds a roll or replaces the one with the same key.
 function Tracker:Apply(roll)
+    if dismissed[roll.key] then return end
     local old = rolls[roll.key]
     if not old then
         table.insert(order, roll.key)
@@ -43,15 +76,23 @@ function Tracker:Apply(roll)
         roll.startedAt = roll.startedAt or old.startedAt
         roll.finishedAt = roll.finishedAt or old.finishedAt
     end
-    if roll.phase == "done" and not roll.finishedAt then
+    local justFinished = roll.phase == "done" and not roll.finishedAt
+    if justFinished then
         roll.finishedAt = GetTime()
     end
     rolls[roll.key] = roll
+    if justFinished then
+        AddToHistory(roll)
+        for i = 1, #finishListeners do
+            finishListeners[i](roll)
+        end
+    end
     Changed()
 end
 
 function Tracker:Remove(key)
     if not rolls[key] then return end
+    if rolls[key].phase == "done" then dismissed[key] = true end
     rolls[key] = nil
     for i = #order, 1, -1 do
         if order[i] == key then table.remove(order, i) end
@@ -60,6 +101,9 @@ function Tracker:Remove(key)
 end
 
 function Tracker:Clear()
+    for key, roll in pairs(rolls) do
+        if roll.phase == "done" then dismissed[key] = true end
+    end
     rolls = {}
     order = {}
     Changed()

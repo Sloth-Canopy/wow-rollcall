@@ -22,7 +22,8 @@ Status: **draft, awaiting sign-off.**
 wow-rollcall/
   RollCall.toc
   Core.lua          addon table, events, saved variables, slash commands
-  Tracker.lua       roll state + sources (history API, later chat parser if needed)
+  Tracker.lua       roll state and saved history
+  Source.lua        real rolls from the loot history API (chat parser later, if needed)
   UI.lua            panel, cards, rows, fade, history view
   TestData.lua      /rc test scenarios
   scripts/deploy.sh copies the addon files into the game's AddOns folder
@@ -31,7 +32,7 @@ wow-rollcall/
   .gitignore
 ```
 
-Load order in the TOC: `Core.lua`, `Tracker.lua`, `UI.lua`, `TestData.lua`. Each file
+Load order in the TOC: `Core.lua`, `Tracker.lua`, `UI.lua`, `TestData.lua`, `Source.lua`. Each file
 receives the shared addon table through `local addonName, ns = ...` (WoW passes every file
 of an addon the same private table; that is how files share code without globals).
 
