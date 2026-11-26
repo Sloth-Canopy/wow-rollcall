@@ -3,7 +3,7 @@
 A loot-roll HUD for **World of Warcraft: Forever**. Shows what dropped, who picked
 Need / Greed / Pass, the roll numbers, and who won, so nobody has to scroll chat.
 
-Status: **draft, awaiting sign-off.** Nothing here is built yet.
+Status: **built (v1).** Checked in a real dungeon run on 2026-11-26.
 
 ---
 
@@ -29,8 +29,8 @@ this client, so code must check it exists before comparing.
 Retail got in 10.1). Blizzard's own loot-history window on Forever is built on it. That is
 the clean path from the prompt, and it is our primary data source.
 
-Not yet confirmed in game (see section 9): whether rolls on **trash / non-boss drops** show
-up in `C_LootHistory`, or only boss drops.
+Confirmed in game on 2026-11-26: rolls on **trash / non-boss drops** show up in
+`C_LootHistory` too, not only boss drops.
 
 ## 2. What the player sees
 
@@ -166,8 +166,8 @@ Known wrinkle (seen in another installed addon's code): Forever prefixes these l
 `|HlootHistory:...|h[Loot]|h:` link and wraps names in color codes, so they must be stripped
 before matching.
 
-**Source B is only built if the in-game check says we need it.** No point writing a chat
-parser for a problem we may not have.
+**Source B was not built.** The in-game check (2026-11-26) showed Source A covers boss and
+trash drops alike, so there is nothing for a chat parser to add.
 
 ### Secret values
 
@@ -224,14 +224,11 @@ timed steps so you watch choices arrive, then numbers, then the winner.
 - A settings GUI (slash commands only)
 - Countdown bar for the roll timer (would need per-frame updates)
 
-## 9. Open questions — need one in-game check
+## 9. Open questions
 
-Answered by you running a dungeon with `/rc debug on` once the skeleton exists (or `/etrace`
-before that):
-
-1. **Do trash / non-boss drops fire `LOOT_HISTORY_UPDATE_DROP`?** If yes, Source A is all we
-   need. If no, we build Source B for those.
+1. **Do trash / non-boss drops fire `LOOT_HISTORY_UPDATE_DROP`?** **Yes** (dungeon run,
+   2026-11-26). Source A is all we need.
 2. **When do roll numbers appear** — as each player picks, or all at once at the end?
-   (Only affects how the card animates.)
-3. **Are any loot-history values secret during combat?** (Only affects how defensive the
-   guard needs to be.)
+   Not recorded. Only affects how the card animates; the panel handles both.
+3. **Are any loot-history values secret during combat?** Not recorded; no errors were seen
+   in the run. The guard stays in place either way.

@@ -7,8 +7,7 @@ you don't have to scroll chat to find out.
 It only reads what the game already tells you. Blizzard's own roll popup is untouched, and
 nothing is sent to other players.
 
-> Status: test mode, fade-out and history work in game. Tracking of real rolls is written
-> but has not yet been checked in a dungeon.
+> Status: v1 works in game. Checked in a real dungeon run, boss and trash drops both.
 
 ## Screenshots
 

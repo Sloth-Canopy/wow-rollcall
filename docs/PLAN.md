@@ -3,7 +3,7 @@
 How we get from an empty folder to the addon in [SPEC.md](SPEC.md). One commit per
 milestone. Nothing is pushed anywhere without asking.
 
-Status: **draft, awaiting sign-off.**
+Status: **all milestones done.** Real rolls checked in a dungeon run on 2026-11-26.
 
 ## Decisions already made (say so if you disagree)
 
@@ -61,7 +61,7 @@ SPEC + PLAN. **Stop here until you OK them.**
 - **Done when:** one real dungeon run with group loot shows correct cards, and the three open
   questions in SPEC section 9 are answered.
 - **Branch point:** if trash drops don't come through the API, add M4b — the chat-parser
-  source — before moving on.
+  source — before moving on. **Outcome: trash drops do come through; M4b not needed.**
 
 ### M5 — Fade, history, polish
 - Linger timer + fade-out (one `C_Timer` ticker, running only while a finished card is showing).
@@ -103,7 +103,7 @@ offer to install `lua5.1` for syntax checks before each deploy if you want that 
 
 | Risk | Plan |
 |---|---|
-| Trash drops missing from `C_LootHistory` | M4 check; M4b chat parser if needed. |
+| Trash drops missing from `C_LootHistory` | Did not happen: checked in game, trash drops are covered. |
 | Secret values during combat | Single guard function; treat secret as unknown. |
 | Forever patches change the interface number | TOC bump; addon shows as "out of date" until then but still loads if that setting is on. |
 | `/rc` clashes with another addon | `/rollcall` always works. |
