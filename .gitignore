@@ -1,0 +1,7 @@
+# local-only files
+*.local.*
+.vscode/
+.idea/
+*.bak
+.DS_Store
+Thumbs.db
