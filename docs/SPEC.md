@@ -183,7 +183,7 @@ One account-wide saved variable, `RollCallDB`:
 RollCallDB = {
   version = 1,
   locked = false,
-  pos = { point, relPoint, x, y },   -- nil = default position
+  pos = { x, y },                    -- top-left corner; nil = default position
   linger = 15,                       -- seconds a finished card stays
   historySize = 20,
   summary = false,                   -- chat summary line

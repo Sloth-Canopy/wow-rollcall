@@ -91,7 +91,7 @@ Grows with each milestone. Tick through the sections that exist so far.
 - [ ] `/rc linger 30` then `/reload` then `/rc help` still shows 30 (settings are saved)
 - [ ] `/rc banana` says it's an unknown command
 
-### Fake rolls (M3) — not built yet
+### Fake rolls (M3)
 
 - [ ] `/rc test` (mixed): need + greed + pass + one slow roller; need wins
 - [ ] `/rc test need`: everyone needs, highest roll wins
@@ -100,6 +100,9 @@ Grows with each milestone. Tick through the sections that exist so far.
 - [ ] `/rc test stack`: stack count shows
 - [ ] `/rc test two`: two cards at once
 - [ ] `/rc test raid`: 25 players fit
+- [ ] Hovering an item icon shows its tooltip; the roll icons look like Blizzard's
+- [ ] Drag the panel, `/reload`, `/rc test`: it reappears where you left it
+- [ ] `/rc lock` stops dragging; `/rc reset` puts it back; `/rc clear` or the X empties it
 
 ### Real rolls (M4) — not built yet
 

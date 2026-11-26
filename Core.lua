@@ -6,7 +6,7 @@
 local addonName, ns = ...
 
 ns.name = addonName
-ns.version = "0.1.0"
+ns.version = "0.2.0"
 
 -- ---------------------------------------------------------------- settings
 
@@ -15,7 +15,7 @@ ns.version = "0.1.0"
 local DEFAULTS = {
     version = 1,
     locked = false,
-    pos = nil,          -- { point, relPoint, x, y }; nil = default position
+    pos = nil,          -- { x, y } of the panel's top-left corner; nil = default position
     linger = 15,        -- seconds a finished roll stays on the panel
     historySize = 20,
     summary = false,    -- one chat line when a roll finishes
@@ -94,7 +94,7 @@ commands.help = function()
     ns.Print("version " .. ns.version .. ". Commands (/rollcall or /rc):")
     print("  lock, unlock - lock or unlock dragging the panel")
     print("  reset - put the panel back at its default position")
-    print("  test [scenario] - show a fake roll")
+    print("  test [scenario] - show a fake roll: mixed, need, pass, tie, stack, two, raid")
     print("  clear - remove all rolls from the panel")
     print("  history - toggle the list of finished rolls")
     print("  linger <seconds> - how long finished rolls stay (now " .. ns.db.linger .. ")")
@@ -114,6 +114,7 @@ end
 
 commands.reset = function()
     ns.db.pos = nil
+    ns.UI:ApplyPosition()
     ns.Print("panel position reset.")
 end
 
@@ -144,8 +145,15 @@ end
 commands.summary = Toggle("summary", "chat summary")
 commands.debug = Toggle("debug", "debug output")
 
-commands.test = function() NotYet("test mode") end
-commands.clear = function() NotYet("the panel") end
+commands.test = function(arg)
+    ns.Test:Run(arg)
+end
+
+commands.clear = function()
+    ns.Test:Stop()
+    ns.Tracker:Clear()
+end
+
 commands.history = function() NotYet("the history view") end
 
 -- The game finds slash commands by convention: SLASH_<NAME>1, SLASH_<NAME>2, ... are the
