@@ -167,6 +167,10 @@ scenarios.raid = function()
     Play(ITEMS.ironfoe, members, picks)
 end
 
+function Test:Has(name)
+    return scenarios[name] ~= nil
+end
+
 function Test:Run(name)
     if name == nil or name == "" then name = "mixed" end
     local scenario = scenarios[name]

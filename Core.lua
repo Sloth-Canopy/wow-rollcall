@@ -94,7 +94,8 @@ commands.help = function()
     ns.Print("version " .. ns.version .. ". Commands (/rollcall or /rc):")
     print("  lock, unlock - lock or unlock dragging the panel")
     print("  reset - put the panel back at its default position")
-    print("  test [scenario] - show a fake roll: mixed, need, pass, tie, stack, two, raid")
+    print("  test [scenario] - show a fake roll. Scenarios: mixed, need, pass, tie, stack, two, raid")
+    print("    (for example /rc test need, or just /rc need)")
     print("  clear - remove all rolls from the panel")
     print("  history - toggle the list of finished rolls")
     print("  linger <seconds> - how long finished rolls stay (now " .. ns.db.linger .. ")")
@@ -166,6 +167,11 @@ SlashCmdList["ROLLCALL"] = function(message)
     local command, arg = (message or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
     if command == "" then command = "help" end
     local run = commands[command]
+    if not run and ns.Test:Has(command) then
+        -- Shortcut: "/rc need" means "/rc test need".
+        ns.Test:Run(command)
+        return
+    end
     if not run then
         ns.Print("unknown command '" .. command .. "'. Try /rc help.")
         return
