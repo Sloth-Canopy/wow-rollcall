@@ -6,7 +6,7 @@
 local addonName, ns = ...
 
 ns.name = addonName
-ns.version = "0.3.0"
+ns.version = "0.3.1"
 
 -- ---------------------------------------------------------------- settings
 
@@ -16,6 +16,7 @@ local DEFAULTS = {
     version = 1,
     locked = false,
     pos = nil,          -- { x, y } of the panel's top-left corner; nil = default position
+    grow = "up",        -- "up": panel's bottom edge stays put; "down": its top edge does
     linger = 15,        -- seconds a finished roll stays on the panel
     historySize = 20,
     summary = false,    -- one chat line when a roll finishes
@@ -90,6 +91,7 @@ commands.help = function()
     ns.Print("version " .. ns.version .. ". Commands (/rollcall or /rc):")
     print("  lock, unlock - lock or unlock dragging the panel")
     print("  reset - put the panel back at its default position")
+    print("  grow up|down - which way the panel gets taller (now " .. ns.db.grow .. ")")
     print("  test [scenario] - show a fake roll. Scenarios: mixed, need, pass, tie, stack, two, raid")
     print("    (for example /rc test need, or just /rc need)")
     print("  clear - remove all rolls from the panel")
@@ -113,6 +115,16 @@ commands.reset = function()
     ns.db.pos = nil
     ns.UI:ApplyPosition()
     ns.Print("panel position reset.")
+end
+
+commands.grow = function(arg)
+    if arg ~= "up" and arg ~= "down" then
+        ns.Print("usage: /rc grow up|down. Now " .. ns.db.grow .. ".")
+        return
+    end
+    ns.db.grow = arg
+    ns.UI:ApplyPosition()
+    ns.Print("panel grows " .. arg .. ".")
 end
 
 commands.linger = function(arg)

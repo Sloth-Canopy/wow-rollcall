@@ -102,13 +102,32 @@ end
 
 -- ---------------------------------------------------------------- panel
 
+-- The rolls in the order they are drawn: newest at the top.
+local function DisplayRolls()
+    local rolls = ns.Tracker:List()
+    local list = {}
+    for i = #rolls, 1, -1 do
+        list[#list + 1] = rolls[i]
+    end
+    return list
+end
+
+-- The panel is pinned by one edge and gets taller away from it:
+--   grow "up":   bottom edge stays put, new cards push the top upward
+--   grow "down": top edge stays put, older cards push the bottom downward
 function UI:ApplyPosition()
     if not panel then return end
     panel:ClearAllPoints()
     local pos = ns.db.pos
-    if pos and pos.x and pos.y then
-        -- Anchored by its top-left corner so the panel grows downward as cards are added.
-        panel:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", pos.x, pos.y)
+    local up = ns.db.grow ~= "down"
+    if pos and pos.x and up then
+        local bottom = pos.bottom or (pos.y and pos.y - panel:GetHeight()) or 300
+        panel:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", pos.x, bottom)
+    elseif pos and pos.x then
+        local top = pos.y or (pos.bottom and pos.bottom + panel:GetHeight()) or 600
+        panel:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", pos.x, top)
+    elseif up then
+        panel:SetPoint("BOTTOMLEFT", UIParent, "CENTER", 220, -120)
     else
         panel:SetPoint("TOPLEFT", UIParent, "CENTER", 220, 180)
     end
@@ -142,7 +161,7 @@ local function CreatePanel()
     end)
     frame:SetScript("OnDragStop", function(self)
         self:StopMovingOrSizing()
-        ns.db.pos = { x = self:GetLeft(), y = self:GetTop() }
+        ns.db.pos = { x = self:GetLeft(), y = self:GetTop(), bottom = self:GetBottom() }
         UI:ApplyPosition()
     end)
 
@@ -404,7 +423,7 @@ local function Tick()
     local now = GetTime()
     local anyFinished = false
     local expired
-    for i, roll in ipairs(ns.Tracker:List()) do
+    for i, roll in ipairs(DisplayRolls()) do
         if roll.finishedAt then
             anyFinished = true
             local alpha = CardAlpha(roll, now)
@@ -430,7 +449,7 @@ end
 -- ---------------------------------------------------------------- refresh
 
 function UI:Refresh()
-    local rolls = ns.Tracker:List()
+    local rolls = DisplayRolls()
 
     for _, roll in ipairs(rolls) do
         if roll.finishedAt and not ticker then

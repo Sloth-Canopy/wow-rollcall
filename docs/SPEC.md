@@ -107,6 +107,7 @@ still recognises a Disenchant line if the client ever sends one.
 | `/rc` or `/rc help` | list commands |
 | `/rc lock` / `/rc unlock` | lock or unlock dragging |
 | `/rc reset` | put the panel back at its default position |
+| `/rc grow up|down` | which way the panel gets taller. `up` (default): the bottom edge stays put. `down`: the top edge does. The newest roll is always the top card. |
 | `/rc test [scenario]` | fake a roll with made-up players (see section 7) |
 | `/rc clear` | remove all cards from the panel |
 | `/rc history` | toggle the history view |
@@ -183,7 +184,8 @@ One account-wide saved variable, `RollCallDB`:
 RollCallDB = {
   version = 1,
   locked = false,
-  pos = { x, y },                    -- top-left corner; nil = default position
+  pos = { x, y, bottom },            -- left, top and bottom edges; nil = default position
+  grow = "up",                       -- "up" or "down"
   linger = 15,                       -- seconds a finished card stays
   historySize = 20,
   summary = false,                   -- chat summary line
