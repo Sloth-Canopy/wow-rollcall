@@ -33,8 +33,8 @@ Requires the Forever client (`## Interface: 16001`). No other addons or librarie
 
 ## Use
 
-The panel appears on its own when a roll starts. Rolls in progress are on top; finished ones
-sit below and stay until the next roll starts, then fade. Click the X to dismiss them sooner.
+The panel appears on its own when a roll starts. The newest drop is on top; finished rolls
+stay until the next roll starts, then fade. Click the X to dismiss them sooner.
 Drag it wherever you like; it remembers.
 
 Try it without a group: `/rc test`

@@ -63,8 +63,9 @@ Per card:
 3. **Roll number** next to the name once the game reveals it.
 4. **Result line** when the roll ends: "Thrallmar won — Need 87", or "Everyone passed".
    The winner's row is highlighted.
-5. **Order:** rolls still in progress are on top, finished ones below; each group in the
-   order they dropped.
+5. **Order:** the newest drop is on top. Items that dropped together (one boss's loot)
+   keep their drop order among themselves. A card never moves when its roll finishes;
+   it only moves down when something newer drops.
 6. **A finished card stays until a newer roll starts** ("keep", on by default). From then
    it stays another **15 seconds** (configurable), then fades out. Several rolls that
    finished before that newer roll (a boss dropping three items) stay and fade together.
@@ -114,7 +115,7 @@ still recognises a Disenchant line if the client ever sends one.
 | `/rc` or `/rc help` | list commands |
 | `/rc lock` / `/rc unlock` | lock or unlock dragging |
 | `/rc reset` | put the panel back at its default position |
-| `/rc grow up|down` | which way the panel gets taller. `up` (default): the bottom edge stays put. `down`: the top edge does. Card order does not change: rolls in progress on top, finished below. |
+| `/rc grow up|down` | which way the panel gets taller. `up` (default): the bottom edge stays put. `down`: the top edge does. Card order does not change: newest drop on top. |
 | `/rc test [scenario]` | fake a roll with made-up players (see section 7) |
 | `/rc clear` | remove all cards from the panel |
 | `/rc history` | toggle the history view |

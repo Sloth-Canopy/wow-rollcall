@@ -98,7 +98,7 @@ Grows with each milestone. Tick through the sections that exist so far.
 - [ ] `/rc test pass`: "Everyone passed"
 - [ ] `/rc test tie`
 - [ ] `/rc test stack`: stack count shows
-- [ ] `/rc test`, wait for it to finish, then `/rc test pass`: the new roll is on top, the finished one below it
+- [ ] `/rc test`, then `/rc test pass`: the newer roll is on top and stays there after both finish
 - [ ] Run several tests in a row: the panel's bottom edge stays put and it gets taller upward (`/rc grow down` flips that)
 - [ ] `/rc test raid`: 25 players fit
 - [ ] Hovering an item icon shows its tooltip; the roll icons look like Blizzard's
@@ -120,7 +120,7 @@ Grows with each milestone. Tick through the sections that exist so far.
 - [ ] Hovering a history line shows who picked what; the X or "Rolls" goes back
 - [ ] `/rc linger 3` makes finished cards go away sooner
 - [ ] `/rc test`: the finished card stays put (no fade) until another roll starts
-- [ ] `/rc test follow`: first result stays, drops below the second roll when it starts, then fades after the linger time; the second result stays
+- [ ] `/rc test follow`: first result stays, drops below the second roll when it starts, then fades after the linger time; the second stays on top the whole time, including after it finishes
 - [ ] `/rc test boss`: three results stay together; when the fourth roll starts they sit below it and fade together
 - [ ] `/rc keep off`: finished cards fade on their own again
 - [ ] `/rc summary on` prints one line per finished roll, to you only

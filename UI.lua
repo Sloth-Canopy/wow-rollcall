@@ -1,7 +1,7 @@
 -- RollCall: UI
 -- The panel. Two views:
 --   rolls:   one card per roll in the Tracker (the item, a row per player, a status line).
---            Rolls in progress sit on top, finished ones below. Finished cards stay
+--            The newest drop sits on top. Finished cards stay
 --            until a newer roll starts (with "keep" on), then for the linger time,
 --            then fade out.
 --   history: one line per finished roll, newest first.
@@ -21,6 +21,7 @@ local ROWS_TOP = CARD_TOP + ICON_SIZE + 4       -- where the player rows start
 local UNKNOWN_ICON = 134400                     -- the red question mark
 local FADE_SECONDS = 1.5                        -- fade-out after the linger time
 local TICK_SECONDS = 0.1
+local BATCH_SECONDS = 2                         -- drops this close together count as one batch
 
 -- How each choice is drawn. The atlases are the icons Blizzard's own loot window uses.
 local CHOICES = {
@@ -114,21 +115,27 @@ end
 
 -- ---------------------------------------------------------------- panel
 
--- The rolls in the order they are drawn, top to bottom: rolls still in progress first,
--- then finished ones; each group in the order they dropped.
+-- The rolls in the order they are drawn, top to bottom: the newest drop on top.
+-- Items that dropped together (within BATCH_SECONDS, like one boss's loot) are a batch
+-- and keep their drop order among themselves. A card never changes place when its roll
+-- finishes; it only moves down when something newer drops.
 local function DisplayRolls()
-    local rolling, finished = {}, {}
+    local batches = {}
+    local lastStart
     for _, roll in ipairs(ns.Tracker:List()) do
-        if roll.phase == "done" then
-            finished[#finished + 1] = roll
-        else
-            rolling[#rolling + 1] = roll
+        if not lastStart or roll.startedAt - lastStart > BATCH_SECONDS then
+            batches[#batches + 1] = {}
+        end
+        table.insert(batches[#batches], roll)
+        lastStart = roll.startedAt
+    end
+    local list = {}
+    for b = #batches, 1, -1 do
+        for _, roll in ipairs(batches[b]) do
+            list[#list + 1] = roll
         end
     end
-    for _, roll in ipairs(finished) do
-        rolling[#rolling + 1] = roll
-    end
-    return rolling
+    return list
 end
 
 -- The panel is pinned by one edge and gets taller away from it:
