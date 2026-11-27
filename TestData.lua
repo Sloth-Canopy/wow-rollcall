@@ -195,12 +195,14 @@ end
 -- Easter egg (/rc nick): everyone greeds a stack of cloth; the usual suspect needs it.
 scenarios.nick = function()
     local members = { unpack(PARTY) }
-    members[2] = { name = ns.SuspectName() or "Nick Needsalot", class = "ROGUE" }
+    -- The suspect takes Dripdop Mcdot's place (the last slot). With no suspect set,
+    -- Dripdop does the needing himself.
+    members[#members] = { name = ns.SuspectName() or members[#members].name, class = members[#members].class }
     if not ns.db.suspect.name then
         ns.Print("no suspect set, so this shows nothing special. Set one with /rc nick <character name>.")
     end
     return Play(ITEMS.runecloth, members, {
-        { "greed", 44 }, { "need", 3 }, { "greed", 73 }, { "pass" }, { "greed", 61 },
+        { "greed", 44 }, { "greed", 73 }, { "pass" }, { "greed", 61 }, { "need", 3 },
     }, { count = 3 })
 end
 
