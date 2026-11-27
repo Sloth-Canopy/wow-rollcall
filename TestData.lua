@@ -23,7 +23,7 @@ local PARTY = {
     { name = "Holy Tuberculosis", class = "PALADIN" },
     { name = "Funky Stuff", class = "PRIEST" },
     { name = "Natural Angus", class = "DRUID" },
-    { name = "Dripdop Mcdot", class = "WARLOCK" },
+    { name = "Dot Mcdot", class = "WARLOCK" },
 }
 
 -- Raid test: the party of five, plus 20 more made from these first and last names.
@@ -199,8 +199,8 @@ end
 -- Easter egg (/rc nick): everyone greeds a stack of cloth; the usual suspect needs it.
 scenarios.nick = function()
     local members = { unpack(PARTY) }
-    -- The suspect takes Dripdop Mcdot's place (the last slot). With no suspect set,
-    -- Dripdop does the needing himself.
+    -- The suspect takes Dot Mcdot's place (the last slot). With no suspect set,
+    -- Dot does the needing himself.
     members[#members] = { name = ns.SuspectName() or members[#members].name, class = members[#members].class }
     if not ns.db.suspect.name then
         ns.Print("no suspect set, so this shows nothing special. Set one with /rc nick <character name>.")
