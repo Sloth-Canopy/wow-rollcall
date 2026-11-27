@@ -6,7 +6,7 @@
 local addonName, ns = ...
 
 ns.name = addonName
-ns.version = "0.5.1"
+ns.version = "0.6.0"
 
 -- ---------------------------------------------------------------- settings
 
@@ -25,6 +25,7 @@ local DEFAULTS = {
     summary = false,    -- one chat line when a roll finishes
     debug = false,
     history = {},       -- the finished rolls in the list, in drop order
+    suspect = {},       -- easter egg, see "the usual suspect" below: { name, needs, rolls }
 }
 
 local function LoadSettings()
@@ -91,6 +92,62 @@ ns.On("ADDON_LOADED", function(loadedName)
     ns.Tracker:Restore()
     ns.Debug("loaded, version", ns.version)
 end)
+
+-- ---------------------------------------------------------------- the usual suspect
+
+-- Easter egg (/rc nick <character>): one friend who is known to roll Need on everything
+-- gets a comment next to his name on the panel and a running tally. All of it is drawn
+-- on your own screen only; nothing is said in chat or sent to anyone.
+
+-- "thrallmar-somerealm" and "Thrallmar" are the same character here.
+local function ShortName(name)
+    return (name:match("^[^-]+") or name):lower()
+end
+
+function ns.IsSuspect(player)
+    local name = ns.db.suspect.name
+    return name ~= nil and type(player.name) == "string" and ShortName(player.name) == name
+end
+
+-- The suspect's name for display: first letter capitalized.
+function ns.SuspectName()
+    local name = ns.db.suspect.name
+    return name and (name:gsub("^%l", string.upper)) or nil
+end
+
+local NEED_QUIPS = {
+    "of course", "shocker", "it's for his off-spec", "every time", "bold strategy",
+    "he needs it more", "as foretold", "who could have known", "it's a big upgrade, trust him",
+}
+local OTHER_QUIPS = {
+    "wait, what?", "is he okay?", "screenshot this", "character growth", "someone check on him",
+}
+
+-- A comment for the suspect's row, or nil for everyone else. The same roll always gets
+-- the same comment, so it doesn't change every time the panel redraws.
+function ns.SuspectQuip(roll, player)
+    if player.choice == "none" or not ns.IsSuspect(player) then return nil end
+    local quips = (player.choice == "need" or player.choice == "needOff") and NEED_QUIPS or OTHER_QUIPS
+    local sum = 0
+    for i = 1, #roll.key do
+        sum = sum + roll.key:byte(i)
+    end
+    return quips[sum % #quips + 1]
+end
+
+-- Tally for /rc nick: counts the suspect's real rolls (not /rc test ones).
+function ns.CountSuspect(roll)
+    if roll.key:find("^test:") then return end
+    local suspect = ns.db.suspect
+    for _, player in ipairs(roll.players) do
+        if ns.IsSuspect(player) and player.choice ~= "none" then
+            suspect.rolls = (suspect.rolls or 0) + 1
+            if player.choice == "need" or player.choice == "needOff" then
+                suspect.needs = (suspect.needs or 0) + 1
+            end
+        end
+    end
+end
 
 -- ---------------------------------------------------------------- slash commands
 
@@ -171,6 +228,33 @@ end
 
 commands.summary = Toggle("summary", "chat summary")
 commands.debug = Toggle("debug", "debug output")
+
+-- Not listed in /rc help. It's an easter egg.
+commands.nick = function(arg)
+    local suspect = ns.db.suspect
+    if arg == "off" then
+        suspect.name = nil
+        ns.Print("the usual suspect is off the hook.")
+    elseif arg == "reset" then
+        suspect.needs, suspect.rolls = 0, 0
+        ns.Print("the usual suspect's record is wiped clean.")
+    elseif arg ~= "" then
+        suspect.name = ShortName(arg)
+        suspect.needs, suspect.rolls = 0, 0
+        ns.Print("now keeping an eye on " .. ns.SuspectName() .. ". Try /rc test nick.")
+    elseif not suspect.name then
+        ns.Print("usage: /rc nick <character name>, then /rc nick for the tally. /rc nick off stops it.")
+    else
+        local rolls, needs = suspect.rolls or 0, suspect.needs or 0
+        if rolls == 0 then
+            ns.Print(ns.SuspectName() .. " hasn't rolled on anything yet. Give it a minute.")
+        else
+            ns.Print(ns.SuspectName() .. " has rolled Need on " .. needs .. " of " .. rolls
+                .. " items (" .. math.floor(needs / rolls * 100 + 0.5) .. "%).")
+        end
+    end
+    ns.UI:Refresh()
+end
 
 commands.test = function(arg)
     ns.UI:Show()

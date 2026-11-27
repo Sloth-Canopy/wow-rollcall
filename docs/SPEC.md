@@ -228,6 +228,17 @@ timed steps so you watch choices arrive, then numbers, then the winner.
 | `follow` | one roll finishes, a second drop starts a few seconds later |
 | `boss` | three items at once, then a later single drop |
 
+### Easter egg: the usual suspect
+
+Not in `/rc help`. `/rc nick <character name>` names one friend who is known to roll Need
+on everything. From then on his row gets a small grey comment when he picks ("of course",
+or "is he okay?" on the rare Greed or Pass), and `/rc nick` prints his tally: Need on N of
+M items. `/rc nick off` stops it, `/rc nick reset` zeroes the tally, `/rc test nick` shows
+it with a fake roll.
+
+It is display only, on your own screen: nothing is said in chat, nothing is sent to anyone,
+and it rolls on nothing. The name is stored in your saved settings, not in the addon's code.
+
 ## 8. Out of scope for v1
 
 - Replacing Blizzard's roll buttons

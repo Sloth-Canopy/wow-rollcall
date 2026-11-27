@@ -309,13 +309,15 @@ local function CreateRow(card)
     row.icon:SetSize(14, 14)
     row.icon:SetPoint("LEFT", 4, 0)
 
-    row.name = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    row.name:SetPoint("LEFT", 22, 0)
-    row.name:SetJustifyH("LEFT")
-
     row.roll = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     row.roll:SetPoint("RIGHT", -6, 0)
     row.roll:SetJustifyH("RIGHT")
+
+    row.name = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.name:SetPoint("LEFT", 22, 0)
+    row.name:SetPoint("RIGHT", row.roll, "LEFT", -4, 0)
+    row.name:SetJustifyH("LEFT")
+    row.name:SetWordWrap(false)
 
     return row
 end
@@ -397,7 +399,7 @@ local function CreateCard()
     return card
 end
 
-local function RenderRow(row, player)
+local function RenderRow(row, player, roll)
     local choice = CHOICES[player.choice] or CHOICES.none
     if choice.atlas then
         row.icon:SetAtlas(choice.atlas)
@@ -405,7 +407,10 @@ local function RenderRow(row, player)
     else
         row.icon:Hide()
     end
-    row.name:SetText(ColoredName(player))
+    local name = ColoredName(player)
+    local quip = ns.SuspectQuip(roll, player)   -- easter egg, see Core.lua
+    if quip then name = name .. " |cff999999(" .. quip .. ")|r" end
+    row.name:SetText(name)
     if player.roll then
         row.roll:SetText(player.roll)
     elseif player.choice == "none" then
@@ -470,7 +475,7 @@ local function RenderFull(card, roll)
             row:SetPoint("TOPRIGHT", card, "TOPRIGHT", 0, y)
             card.rows[i] = row
         end
-        RenderRow(row, player)
+        RenderRow(row, player, roll)
         row:Show()
     end
     for i = #roll.players + 1, #card.rows do
@@ -566,6 +571,7 @@ ns.Tracker:OnChange(function()
 end)
 
 ns.Tracker:OnFinish(function(roll)
+    ns.CountSuspect(roll)
     -- Redraw once the collapse delay is over, so the card shrinks to its one line.
     C_Timer.After(ns.db.linger + 0.1, function()
         UI:Refresh()

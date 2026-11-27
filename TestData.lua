@@ -186,6 +186,18 @@ scenarios.boss = function()
     Later(longest + 5, scenarios.stack)
 end
 
+-- Easter egg (/rc nick): everyone greeds a stack of cloth; the usual suspect needs it.
+scenarios.nick = function()
+    local members = { unpack(PARTY) }
+    members[2] = { name = ns.SuspectName() or "Nick", class = "ROGUE" }
+    if not ns.db.suspect.name then
+        ns.Print("no suspect set, so this shows nothing special. Set one with /rc nick <character name>.")
+    end
+    return Play(ITEMS.runecloth, members, {
+        { "greed", 44 }, { "need", 3 }, { "greed", 73 }, { "pass" }, { "greed", 61 },
+    }, { count = 3 })
+end
+
 function Test:Has(name)
     return scenarios[name] ~= nil
 end

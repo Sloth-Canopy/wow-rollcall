@@ -112,6 +112,11 @@ Solo, out of a group:
 - [ ] `/rc clear` empties the list ("No rolls yet.")
 - [ ] `/rc summary on` prints one line per finished roll, to you only
 
+### Easter egg
+
+- [ ] `/rc nick Somename`, then `/rc test nick`: that player's row shows a grey comment after he picks Need, and he wins the cloth with a 3
+- [ ] `/rc nick` prints his tally (fake rolls don't count); `/rc nick off` removes the comments
+
 ### Group behavior and real rolls
 
 - [ ] Joining a party or raid shows the panel; leaving hides it
