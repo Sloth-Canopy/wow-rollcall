@@ -6,7 +6,7 @@
 local addonName, ns = ...
 
 ns.name = addonName
-ns.version = "0.5.0"
+ns.version = "0.5.1"
 
 -- ---------------------------------------------------------------- settings
 
@@ -20,7 +20,7 @@ local DEFAULTS = {
     locked = false,     -- no dragging or resizing
     pos = nil,          -- { x, y } of the panel's top-left corner; nil = default position
     size = nil,         -- { w, h }; nil = default size
-    linger = 15,        -- seconds before a finished roll collapses to one line
+    linger = 15,        -- seconds a finished roll stays a full card (the latest drop always does)
     historySize = 30,   -- finished rolls kept in the list
     summary = false,    -- one chat line when a roll finishes
     debug = false,
@@ -108,7 +108,7 @@ commands.help = function()
     print("  test [scenario] - show a fake roll. Scenarios: mixed, need, pass, tie, stack, two, raid, follow, boss")
     print("    (for example /rc test need, or just /rc need)")
     print("  clear - empty the list")
-    print("  collapse <seconds> - how long a finished roll stays open before it shrinks to one line (now "
+    print("  collapse <seconds> - how long a finished roll stays open at least; the latest drop stays open until the next one (now "
         .. ns.db.linger .. ")")
     print("  summary on|off - one chat line per finished roll (now " .. OnOff(ns.db.summary) .. ")")
     print("  debug on|off - print raw roll data (now " .. OnOff(ns.db.debug) .. ")")

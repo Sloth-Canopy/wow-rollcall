@@ -64,8 +64,9 @@ size on its own**; rolls scroll inside it. The newest drop is at the top.
    need / greed / pass icons), and the roll number once the game reveals it. The winner's
    row is highlighted.
 
-**A finished roll** stays a full card for **15 seconds** (configurable), then shrinks to
-one line: small icon, item, winner and roll. Hover the line to see what everyone picked;
+**A finished roll** stays a full card while it is the latest drop (all of it, if several
+items dropped together). Once something newer drops, and at least **15 seconds**
+(configurable) after it finished, it shrinks to one line: small icon, item, winner and roll. Hover the line to see what everyone picked;
 click it to open the full card, click again to shut it.
 
 **Order:** newest drop on top. Items that dropped together (one boss's loot) keep their
@@ -119,7 +120,7 @@ Era content has no Disenchant roll).
 | `/rc reset` | default position and size |
 | `/rc test [scenario]` | fake a roll with made-up players (see section 7); `/rc <scenario>` works too |
 | `/rc clear` | empty the list, saved rolls included |
-| `/rc collapse <seconds>` | how long a finished roll stays a full card (default 15) |
+| `/rc collapse <seconds>` | how long a finished roll stays a full card at least (default 15); the latest drop stays one until the next drop |
 | `/rc summary on|off` | the optional chat summary line |
 | `/rc debug on|off` | print raw roll data as it arrives (for development) |
 

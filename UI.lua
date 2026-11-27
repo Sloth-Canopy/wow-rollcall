@@ -2,7 +2,8 @@
 -- The panel: a fixed-size, resizable window with a scrollable list of rolls, newest drop
 -- on top. It never changes size on its own.
 --   A roll in progress is a full card: the item, a row per player, a status line.
---   A finished roll shrinks to one line (item, winner) after the collapse delay.
+--   The latest drop stays a full card after it finishes. Once something newer drops,
+--   a finished roll shrinks to one line (item, winner) after the collapse delay.
 --   Click a finished roll to open it up or shut it again; hover a line for the details.
 -- Shown only while you are in a party or raid (or after /rc show or /rc test).
 -- Redraws whenever the Tracker changes.
@@ -107,18 +108,21 @@ local function ShortResult(roll)
     return text
 end
 
--- A finished roll is drawn as one line once the collapse delay has passed, unless you
--- clicked it open or shut yourself.
-local function IsCollapsed(roll, now)
+-- A finished roll is drawn as one line once something newer has dropped and the collapse
+-- delay has passed, unless you clicked it open or shut yourself. The latest drop (all of
+-- it, if several items dropped together) stays a full card until then.
+local function IsCollapsed(roll, now, isLatest)
     if roll.phase ~= "done" then return false end
     if roll.expanded ~= nil then return not roll.expanded end
     if roll.restored then return true end
+    if isLatest then return false end
     return now - roll.finishedAt >= ns.db.linger
 end
 
 -- The rolls in the order they are drawn, top to bottom: the newest drop on top.
 -- Items that dropped together (within BATCH_SECONDS, like one boss's loot) are a batch
 -- and keep their drop order among themselves.
+-- Also returns how many rolls at the top of the list belong to the latest batch.
 local function DisplayRolls()
     local batches = {}
     local lastStart
@@ -135,7 +139,8 @@ local function DisplayRolls()
             list[#list + 1] = roll
         end
     end
-    return list
+    local latest = batches[#batches]
+    return list, latest and #latest or 0
 end
 
 local function ShouldShow()
@@ -501,7 +506,7 @@ function UI:Refresh()
     panel.grip:SetShown(not ns.db.locked)
     panel.content:SetWidth(panel:GetWidth() - 2 * PAD - SCROLLBAR_WIDTH)
 
-    local rolls = DisplayRolls()
+    local rolls, latestCount = DisplayRolls()
     local now = GetTime()
     local y = 0
     for i, roll in ipairs(rolls) do
@@ -510,7 +515,7 @@ function UI:Refresh()
             card = CreateCard()
             cards[i] = card
         end
-        RenderCard(card, roll, IsCollapsed(roll, now))
+        RenderCard(card, roll, IsCollapsed(roll, now, i <= latestCount))
         card:ClearAllPoints()
         card:SetPoint("TOPLEFT", panel.content, "TOPLEFT", 0, -y)
         card:SetPoint("TOPRIGHT", panel.content, "TOPRIGHT", 0, -y)

@@ -37,8 +37,9 @@ The panel shows by itself while you are in a party or raid. It is a fixed-size w
 a scrollable list of rolls, newest on top:
 
 - A roll in progress is a full card: the item, everyone's choice, the roll numbers.
-- A finished roll shrinks to one line (item and winner) after 15 seconds. Hover it to see
-  what everyone picked; click it to open it up again.
+- The latest drop stays a full card after it finishes. When the next drop arrives, older
+  finished rolls shrink to one line (item and winner). Hover a line to see what everyone
+  picked; click it to open it up again.
 - The last 30 finished rolls stay in the list, across reloads and logins. Scroll with the
   mouse wheel.
 
@@ -55,7 +56,7 @@ Try it without a group: `/rc test`
 | `/rc clear` | empty the list |
 | `/rc lock` / `/rc unlock` | lock or unlock moving and resizing |
 | `/rc reset` | default position and size |
-| `/rc collapse <seconds>` | how long a finished roll stays open before shrinking (default 15) |
+| `/rc collapse <seconds>` | shortest time a finished roll stays open before shrinking (default 15) |
 | `/rc summary on\|off` | one chat line, to you only, when a roll finishes (default off) |
 | `/rc debug on\|off` | print raw roll data, for troubleshooting |
 

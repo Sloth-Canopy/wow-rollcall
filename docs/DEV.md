@@ -97,17 +97,17 @@ Solo, out of a group:
 
 - [ ] After login there is no panel (not in a group)
 - [ ] `/rc test`: the panel appears; five players pick one at a time, numbers appear, the Need roller wins with a highlighted row
-- [ ] About 15 seconds after it finishes, the card shrinks to one line (item + winner)
+- [ ] The finished card stays a full card. Run `/rc pass`: once it is 15 seconds old, the first card shrinks to one line (item + winner) and the new one stays full
 - [ ] Hover the line: tooltip lists everyone's choice. Click it: full card. Click again: one line
 - [ ] `/rc need`, `/rc pass`, `/rc tie`, `/rc stack`, `/rc raid`: each lands on top of the list; the panel does not change size
 - [ ] `/rc two`: two cards, in drop order
-- [ ] `/rc follow`: second roll lands on top of the first and stays on top after it finishes
-- [ ] `/rc boss`: three cards in drop order; the fourth roll lands on top of all three
+- [ ] `/rc follow`: second roll lands on top of the first and stays on top, as a full card, after it finishes; the first shrinks to one line
+- [ ] `/rc boss`: three cards in drop order, all staying full; the fourth roll lands on top and the three shrink
 - [ ] Mouse wheel scrolls the list; the thin bar on the right moves; a new roll jumps the list back to the top
 - [ ] Hovering an item icon shows its tooltip; the roll icons look like Blizzard's
 - [ ] Drag the title bar to move, drag the bottom-right corner to resize; `/reload`, `/rc show`: same place, same size
 - [ ] `/rc lock`: no moving, no resizing, grip gone. `/rc unlock` restores. `/rc reset`: default place and size
-- [ ] `/rc collapse 3`: finished cards shrink after 3 seconds
+- [ ] `/rc collapse 3`: older finished cards shrink 3 seconds after finishing
 - [ ] The X hides the panel and says how to get it back; `/rc show` does
 - [ ] `/rc clear` empties the list ("No rolls yet.")
 - [ ] `/rc summary on` prints one line per finished roll, to you only
