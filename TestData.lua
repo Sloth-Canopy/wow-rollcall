@@ -112,6 +112,9 @@ local function Play(itemLink, members, picks, opts)
             Finish()
         end
     end)
+
+    -- How long this roll takes to finish, in seconds.
+    return last + 1 + (opts.tie and 1.5 or 0)
 end
 
 local function Raid()
@@ -128,7 +131,7 @@ end
 local scenarios = {}
 
 scenarios.mixed = function()
-    Play(ITEMS.ironfoe, PARTY, {
+    return Play(ITEMS.ironfoe, PARTY, {
         { "need", 87 }, { "need", 42 }, { "greed", 91 }, { "pass" }, { "greed", 15 },
     }, { slow = 5 })
 end
@@ -140,7 +143,7 @@ scenarios.need = function()
 end
 
 scenarios.pass = function()
-    Play(ITEMS.chain, PARTY, {
+    return Play(ITEMS.chain, PARTY, {
         { "pass" }, { "pass" }, { "pass" }, { "pass" }, { "pass" },
     })
 end
@@ -152,7 +155,7 @@ scenarios.tie = function()
 end
 
 scenarios.stack = function()
-    Play(ITEMS.runecloth, PARTY, {
+    return Play(ITEMS.runecloth, PARTY, {
         { "greed", 44 }, { "greed", 73 }, { "greed", 8 }, { "pass" }, { "greed", 61 },
     }, { count = 3 })
 end
@@ -167,6 +170,22 @@ scenarios.raid = function()
     Play(ITEMS.ironfoe, members, picks)
 end
 
+-- One roll finishes; a few seconds later another drop starts. With "keep" on, the first
+-- result stays until then, drops below the new roll, lingers and fades.
+scenarios.follow = function()
+    local duration = scenarios.mixed()
+    Later(duration + 4, scenarios.pass)
+end
+
+-- A boss drops three items at once; they finish and stay together. A few seconds later a
+-- trash drop starts: it goes on top, and the three old results linger and fade together.
+scenarios.boss = function()
+    local longest = scenarios.mixed()
+    scenarios.need()
+    scenarios.tie()
+    Later(longest + 5, scenarios.stack)
+end
+
 function Test:Has(name)
     return scenarios[name] ~= nil
 end
@@ -175,7 +194,7 @@ function Test:Run(name)
     if name == nil or name == "" then name = "mixed" end
     local scenario = scenarios[name]
     if not scenario then
-        ns.Print("unknown test '" .. name .. "'. Try: mixed, need, pass, tie, stack, two, raid.")
+        ns.Print("unknown test '" .. name .. "'. Try: mixed, need, pass, tie, stack, two, raid, follow, boss.")
         return
     end
     scenario()

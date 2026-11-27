@@ -33,7 +33,8 @@ Requires the Forever client (`## Interface: 16001`). No other addons or librarie
 
 ## Use
 
-The panel appears on its own when a roll starts and hides when there is nothing to show.
+The panel appears on its own when a roll starts. Rolls in progress are on top; finished ones
+sit below and stay until the next roll starts, then fade. Click the X to dismiss them sooner.
 Drag it wherever you like; it remembers.
 
 Try it without a group: `/rc test`
@@ -41,13 +42,14 @@ Try it without a group: `/rc test`
 | Command | Does |
 |---|---|
 | `/rc` or `/rc help` | list commands (`/rollcall` works too) |
-| `/rc test [scenario]` | fake roll: `mixed`, `need`, `pass`, `tie`, `stack`, `two`, `raid` |
+| `/rc test [scenario]` | fake roll: `mixed`, `need`, `pass`, `tie`, `stack`, `two`, `raid`, `follow`, `boss` |
 | `/rc history` | show or hide the last 20 finished rolls |
 | `/rc clear` | empty the panel |
 | `/rc lock` / `/rc unlock` | lock or unlock dragging |
 | `/rc reset` | default position |
 | `/rc grow up\|down` | which way the panel gets taller (default `up`) |
-| `/rc linger <seconds>` | how long finished rolls stay before fading (default 15) |
+| `/rc keep on\|off` | finished rolls stay until the next roll starts (default on) |
+| `/rc linger <seconds>` | how long they stay after that before fading (default 15) |
 | `/rc summary on\|off` | one chat line, to you only, when a roll finishes (default off) |
 | `/rc debug on\|off` | print raw roll data, for troubleshooting |
 

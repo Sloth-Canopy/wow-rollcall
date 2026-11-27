@@ -1,7 +1,9 @@
 -- RollCall: UI
 -- The panel. Two views:
 --   rolls:   one card per roll in the Tracker (the item, a row per player, a status line).
---            Finished cards stay for the linger time, then fade out.
+--            Rolls in progress sit on top, finished ones below. Finished cards stay
+--            until a newer roll starts (with "keep" on), then for the linger time,
+--            then fade out.
 --   history: one line per finished roll, newest first.
 -- Redraws whenever the Tracker changes.
 local _, ns = ...
@@ -91,21 +93,42 @@ local function StatusText(roll)
     return "|cff999999Rolling...|r"
 end
 
+-- When a roll's linger countdown started, or nil if it isn't counting down.
+--   keep off: the moment it finished
+--   keep on:  the moment a newer roll started (until then it just stays)
+local function CountdownStart(roll)
+    if not roll.finishedAt then return nil end
+    if ns.db.keep then return roll.supersededAt end
+    return roll.finishedAt
+end
+
 -- 1 while a card is fresh, dropping to 0 over FADE_SECONDS once its linger time is up.
 -- nil means the card's time is over.
 local function CardAlpha(roll, now)
-    if not roll.finishedAt then return 1 end
-    local left = ns.db.linger + FADE_SECONDS - (now - roll.finishedAt)
+    local start = CountdownStart(roll)
+    if not start then return 1 end
+    local left = ns.db.linger + FADE_SECONDS - (now - start)
     if left <= 0 then return nil end
     return math.min(1, left / FADE_SECONDS)
 end
 
 -- ---------------------------------------------------------------- panel
 
--- The rolls in the order they are drawn, top to bottom: the order they dropped in,
--- so a new roll appears below the ones already showing.
+-- The rolls in the order they are drawn, top to bottom: rolls still in progress first,
+-- then finished ones; each group in the order they dropped.
 local function DisplayRolls()
-    return ns.Tracker:List()
+    local rolling, finished = {}, {}
+    for _, roll in ipairs(ns.Tracker:List()) do
+        if roll.phase == "done" then
+            finished[#finished + 1] = roll
+        else
+            rolling[#rolling + 1] = roll
+        end
+    end
+    for _, roll in ipairs(finished) do
+        rolling[#rolling + 1] = roll
+    end
+    return rolling
 end
 
 -- The panel is pinned by one edge and gets taller away from it:
@@ -413,14 +436,14 @@ end
 
 -- ---------------------------------------------------------------- fade timer
 
--- Runs only while a finished card is on the panel: fades cards whose linger time is up
--- and removes them when the fade ends.
+-- Runs only while some card is counting down: fades cards whose linger time is up and
+-- removes them when the fade ends.
 local function Tick()
     local now = GetTime()
-    local anyFinished = false
+    local anyFinished = false   -- any card counting down
     local expired
     for i, roll in ipairs(DisplayRolls()) do
-        if roll.finishedAt then
+        if CountdownStart(roll) then
             anyFinished = true
             local alpha = CardAlpha(roll, now)
             if not alpha then
@@ -448,7 +471,7 @@ function UI:Refresh()
     local rolls = DisplayRolls()
 
     for _, roll in ipairs(rolls) do
-        if roll.finishedAt and not ticker then
+        if CountdownStart(roll) and not ticker then
             ticker = C_Timer.NewTicker(TICK_SECONDS, Tick)
             break
         end

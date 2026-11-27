@@ -63,13 +63,20 @@ Per card:
 3. **Roll number** next to the name once the game reveals it.
 4. **Result line** when the roll ends: "Thrallmar won — Need 87", or "Everyone passed".
    The winner's row is highlighted.
-5. A finished card stays for **15 seconds** (configurable), then fades out.
+5. **Order:** rolls still in progress are on top, finished ones below; each group in the
+   order they dropped.
+6. **A finished card stays until a newer roll starts** ("keep", on by default). From then
+   it stays another **15 seconds** (configurable), then fades out. Several rolls that
+   finished before that newer roll (a boss dropping three items) stay and fade together.
+   With keep off, a finished card fades 15 seconds after it finishes.
 
 **History view:** the History button (or `/rc history`) switches the panel to a list of the
 last **20** finished rolls, newest first: item, winner, roll. Hover a line for the full
 per-player breakdown. (Not scrollable: 20 lines fit on the panel as they are.)
 
-The panel hides itself when there is nothing to show (no active rolls, history closed).
+The panel hides itself when there is nothing to show. It is never shown empty: before the
+first roll of a session there is no panel, and the X dismisses kept results. Kept results
+do not survive `/reload` or logging out (the history does).
 
 ### Choices we show
 
@@ -107,11 +114,12 @@ still recognises a Disenchant line if the client ever sends one.
 | `/rc` or `/rc help` | list commands |
 | `/rc lock` / `/rc unlock` | lock or unlock dragging |
 | `/rc reset` | put the panel back at its default position |
-| `/rc grow up|down` | which way the panel gets taller. `up` (default): the bottom edge stays put. `down`: the top edge does. Cards are always in drop order: oldest on top, newest at the bottom. |
+| `/rc grow up|down` | which way the panel gets taller. `up` (default): the bottom edge stays put. `down`: the top edge does. Card order does not change: rolls in progress on top, finished below. |
 | `/rc test [scenario]` | fake a roll with made-up players (see section 7) |
 | `/rc clear` | remove all cards from the panel |
 | `/rc history` | toggle the history view |
-| `/rc linger <seconds>` | how long finished cards stay (default 15) |
+| `/rc keep on|off` | finished cards stay until a newer roll starts (default on) |
+| `/rc linger <seconds>` | how long finished cards stay after that (default 15) |
 | `/rc summary on|off` | the optional chat summary line |
 | `/rc debug on|off` | print raw roll data as it arrives (for development) |
 
@@ -186,7 +194,8 @@ RollCallDB = {
   locked = false,
   pos = { x, y, bottom },            -- left, top and bottom edges; nil = default position
   grow = "up",                       -- "up" or "down"
-  linger = 15,                       -- seconds a finished card stays
+  keep = true,                       -- finished cards stay until a newer roll starts
+  linger = 15,                       -- seconds a finished card stays (after that)
   historySize = 20,
   summary = false,                   -- chat summary line
   history = { ... },                 -- last N finished rolls
@@ -215,6 +224,8 @@ timed steps so you watch choices arrive, then numbers, then the winner.
 | `stack` | stack count > 1 |
 | `two` | two items rolling at once |
 | `raid` | 25 players, to check a tall card |
+| `follow` | one roll finishes, a second drop starts a few seconds later |
+| `boss` | three items at once, then a later single drop |
 
 ## 8. Out of scope for v1
 

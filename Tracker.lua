@@ -11,6 +11,9 @@
 --   result    nil, "won", "allPassed" or "cancelled"
 --   isTied    true while the top rolls are tied
 --   winner    the winning entry of players, or nil
+--   startedAt, finishedAt   set here (GetTime)
+--   supersededAt            set here: when a newer roll started after this one finished.
+--                           With "keep" on, a finished roll only starts fading from then.
 --   players   list of { name, class, choice, roll, isWinner, isSelf }
 --             choice: "need", "needOff", "greed", "transmog", "pass" or "none"
 local _, ns = ...
@@ -70,11 +73,19 @@ function Tracker:Apply(roll)
     if dismissed[roll.key] then return end
     local old = rolls[roll.key]
     if not old then
+        -- A new drop: everything already finished is now "the previous rolls".
+        local now = GetTime()
+        for _, other in pairs(rolls) do
+            if other.finishedAt and not other.supersededAt then
+                other.supersededAt = now
+            end
+        end
         table.insert(order, roll.key)
-        roll.startedAt = roll.startedAt or GetTime()
+        roll.startedAt = roll.startedAt or now
     else
         roll.startedAt = roll.startedAt or old.startedAt
         roll.finishedAt = roll.finishedAt or old.finishedAt
+        roll.supersededAt = roll.supersededAt or old.supersededAt
     end
     local justFinished = roll.phase == "done" and not roll.finishedAt
     if justFinished then
@@ -109,7 +120,7 @@ function Tracker:Clear()
     Changed()
 end
 
--- The rolls on the panel, oldest first.
+-- The rolls on the panel, in the order they dropped.
 function Tracker:List()
     local list = {}
     for i = 1, #order do
