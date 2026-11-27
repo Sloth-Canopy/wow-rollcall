@@ -17,13 +17,18 @@ local ITEMS = {
     runecloth = "|cffffffff|Hitem:14047::::::::60:::::|h[Runecloth]|h|r",
 }
 
+-- Forever characters have a first and a last name.
 local PARTY = {
-    { name = "Thrallmar", class = "WARRIOR", isSelf = true },
-    { name = "Bigdaddy", class = "PALADIN" },
-    { name = "Healbot", class = "PRIEST" },
-    { name = "Stabby", class = "ROGUE" },
-    { name = "Sleepy", class = "MAGE" },
+    { name = "Thrallmar Ironside", class = "WARRIOR", isSelf = true },
+    { name = "Bigdaddy Lightfoot", class = "PALADIN" },
+    { name = "Healbot Mendwell", class = "PRIEST" },
+    { name = "Stabby Backalley", class = "ROGUE" },
+    { name = "Dripdop Mcdot", class = "WARLOCK" },
 }
+
+-- Raid test: 5 first names x 5 last names = 25 raiders.
+local RAID_FIRST = { "Grom", "Tilda", "Borin", "Sylva", "Kaz" }
+local RAID_LAST = { "Ashford", "Brightwater", "Coalbeard", "Dunmore", "Emberfall" }
 
 local CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
 
@@ -121,7 +126,8 @@ local function Raid()
     local members, picks = {}, {}
     local choices = { "need", "greed", "greed", "pass", "pass" }
     for i = 1, 25 do
-        members[i] = { name = "Raider" .. i, class = CLASSES[(i - 1) % #CLASSES + 1], isSelf = i == 1 }
+        local name = RAID_FIRST[(i - 1) % 5 + 1] .. " " .. RAID_LAST[math.floor((i - 1) / 5) + 1]
+        members[i] = { name = name, class = CLASSES[(i - 1) % #CLASSES + 1], isSelf = i == 1 }
         local choice = choices[math.random(#choices)]
         picks[i] = { choice, choice ~= "pass" and math.random(1, 100) or nil }
     end
@@ -189,7 +195,7 @@ end
 -- Easter egg (/rc nick): everyone greeds a stack of cloth; the usual suspect needs it.
 scenarios.nick = function()
     local members = { unpack(PARTY) }
-    members[2] = { name = ns.SuspectName() or "Nick", class = "ROGUE" }
+    members[2] = { name = ns.SuspectName() or "Nick Needsalot", class = "ROGUE" }
     if not ns.db.suspect.name then
         ns.Print("no suspect set, so this shows nothing special. Set one with /rc nick <character name>.")
     end

@@ -6,7 +6,7 @@
 local addonName, ns = ...
 
 ns.name = addonName
-ns.version = "0.6.2"
+ns.version = "0.6.3"
 
 -- ---------------------------------------------------------------- settings
 
