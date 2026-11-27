@@ -20,9 +20,9 @@ local ITEMS = {
 -- Forever characters have a first and a last name.
 local PARTY = {
     { name = "Thrallmar Ironside", class = "WARRIOR", isSelf = true },
-    { name = "Bigdaddy Lightfoot", class = "PALADIN" },
-    { name = "Healbot Mendwell", class = "PRIEST" },
-    { name = "Stabby Backalley", class = "ROGUE" },
+    { name = "Holy Tuberculosis", class = "PALADIN" },
+    { name = "Funky Stuff", class = "PRIEST" },
+    { name = "Natural Angus", class = "DRUID" },
     { name = "Dripdop Mcdot", class = "WARLOCK" },
 }
 
