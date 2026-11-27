@@ -102,19 +102,15 @@ end
 
 -- ---------------------------------------------------------------- panel
 
--- The rolls in the order they are drawn: newest at the top.
+-- The rolls in the order they are drawn, top to bottom: the order they dropped in,
+-- so a new roll appears below the ones already showing.
 local function DisplayRolls()
-    local rolls = ns.Tracker:List()
-    local list = {}
-    for i = #rolls, 1, -1 do
-        list[#list + 1] = rolls[i]
-    end
-    return list
+    return ns.Tracker:List()
 end
 
 -- The panel is pinned by one edge and gets taller away from it:
---   grow "up":   bottom edge stays put, new cards push the top upward
---   grow "down": top edge stays put, older cards push the bottom downward
+--   grow "up":   bottom edge stays put; a new card pushes the older ones upward
+--   grow "down": top edge stays put; a new card extends the panel downward
 function UI:ApplyPosition()
     if not panel then return end
     panel:ClearAllPoints()

@@ -98,7 +98,7 @@ Grows with each milestone. Tick through the sections that exist so far.
 - [ ] `/rc test pass`: "Everyone passed"
 - [ ] `/rc test tie`
 - [ ] `/rc test stack`: stack count shows
-- [ ] `/rc test two`: two cards at once, newest on top
+- [ ] `/rc test` then `/rc test pass`: two cards, the first one on top, the second below it
 - [ ] Run several tests in a row: the panel's bottom edge stays put and it gets taller upward (`/rc grow down` flips that)
 - [ ] `/rc test raid`: 25 players fit
 - [ ] Hovering an item icon shows its tooltip; the roll icons look like Blizzard's
