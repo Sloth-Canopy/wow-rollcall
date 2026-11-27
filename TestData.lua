@@ -26,7 +26,7 @@ local PARTY = {
     { name = "Dripdop Mcdot", class = "WARLOCK" },
 }
 
--- Raid test: 5 first names x 5 last names = 25 raiders.
+-- Raid test: the party of five, plus 20 more made from these first and last names.
 local RAID_FIRST = { "Grom", "Tilda", "Borin", "Sylva", "Kaz" }
 local RAID_LAST = { "Ashford", "Brightwater", "Coalbeard", "Dunmore", "Emberfall" }
 
@@ -126,8 +126,12 @@ local function Raid()
     local members, picks = {}, {}
     local choices = { "need", "greed", "greed", "pass", "pass" }
     for i = 1, 25 do
-        local name = RAID_FIRST[(i - 1) % 5 + 1] .. " " .. RAID_LAST[math.floor((i - 1) / 5) + 1]
-        members[i] = { name = name, class = CLASSES[(i - 1) % #CLASSES + 1], isSelf = i == 1 }
+        if PARTY[i] then
+            members[i] = PARTY[i]
+        else
+            local name = RAID_FIRST[(i - 1) % 5 + 1] .. " " .. RAID_LAST[math.floor((i - 1) / 5)]
+            members[i] = { name = name, class = CLASSES[(i - 1) % #CLASSES + 1] }
+        end
         local choice = choices[math.random(#choices)]
         picks[i] = { choice, choice ~= "pass" and math.random(1, 100) or nil }
     end
