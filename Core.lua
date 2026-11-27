@@ -6,7 +6,7 @@
 local addonName, ns = ...
 
 ns.name = addonName
-ns.version = "0.6.1"
+ns.version = "0.6.2"
 
 -- ---------------------------------------------------------------- settings
 
@@ -99,20 +99,39 @@ end)
 -- gets a comment next to his name on the panel. It is drawn on your own screen only;
 -- nothing is said in chat or sent to anyone.
 
--- "thrallmar-somerealm" and "Thrallmar" are the same character here.
-local function ShortName(name)
-    return (name:match("^[^-]+") or name):lower()
+-- Forever characters have a first and a last name. Whether the game hands them to
+-- addons as "First Last" or "First-Last" (and with or without a realm on the end), the
+-- words are the same, so names are compared word by word, ignoring case.
+local function Words(name)
+    local words = {}
+    for word in name:lower():gmatch("[^%s%-]+") do
+        words[#words + 1] = word
+    end
+    return words
 end
 
+-- True if the player's name starts with the words of the suspect's name. So a suspect
+-- set as "nick" matches "Nick Smith", and "nick smith" matches only him.
 function ns.IsSuspect(player)
     local name = ns.db.suspect.name
-    return name ~= nil and type(player.name) == "string" and ShortName(player.name) == name
+    if not name or type(player.name) ~= "string" then return false end
+    local wanted, actual = Words(name), Words(player.name)
+    if #wanted == 0 or #wanted > #actual then return false end
+    for i = 1, #wanted do
+        if wanted[i] ~= actual[i] then return false end
+    end
+    return true
 end
 
--- The suspect's name for display: first letter capitalized.
+-- The suspect's name for display: each word capitalized.
 function ns.SuspectName()
     local name = ns.db.suspect.name
-    return name and (name:gsub("^%l", string.upper)) or nil
+    if not name then return nil end
+    local words = Words(name)
+    for i = 1, #words do
+        words[i] = words[i]:gsub("^%l", string.upper)
+    end
+    return table.concat(words, " ")
 end
 
 local NEED_QUIPS = {
@@ -224,12 +243,12 @@ commands.nick = function(arg)
         suspect.name = nil
         ns.Print("the usual suspect is off the hook.")
     elseif arg ~= "" then
-        suspect.name = ShortName(arg)
+        suspect.name = table.concat(Words(arg), " ")
         ns.Print("now keeping an eye on " .. ns.SuspectName() .. ". Try /rc test nick.")
     elseif suspect.name then
         ns.Print("keeping an eye on " .. ns.SuspectName() .. ". /rc nick off stops it.")
     else
-        ns.Print("usage: /rc nick <character name>. /rc nick off stops it.")
+        ns.Print("usage: /rc nick <first name> or /rc nick <first name> <last name>. /rc nick off stops it.")
     end
     ns.UI:Refresh()
 end

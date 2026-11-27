@@ -230,7 +230,7 @@ timed steps so you watch choices arrive, then numbers, then the winner.
 
 ### Easter egg: the usual suspect
 
-Not in `/rc help`. `/rc nick <character name>` names one friend who is known to roll Need
+Not in `/rc help`. `/rc nick <first name>` (or first and last name) names one friend who is known to roll Need
 on everything. From then on his row gets a small grey comment when he picks ("of course",
 or "is he okay?" on the rare Greed or Pass). `/rc nick off` stops it; `/rc test nick` shows
 it with a fake roll.
