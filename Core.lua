@@ -6,27 +6,37 @@
 local addonName, ns = ...
 
 ns.name = addonName
-ns.version = "0.4.1"
+ns.version = "0.5.0"
 
 -- ---------------------------------------------------------------- settings
 
 -- RollCallDB is the one saved variable (named in the TOC). The game loads it from disk
 -- before ADDON_LOADED fires for us and writes it back on logout or /reload.
+local DB_VERSION = 2
+
 local DEFAULTS = {
-    version = 1,
-    locked = false,
+    version = DB_VERSION,
+    shown = true,       -- false after the X or /rc hide, until /rc show
+    locked = false,     -- no dragging or resizing
     pos = nil,          -- { x, y } of the panel's top-left corner; nil = default position
-    grow = "up",        -- "up": panel's bottom edge stays put; "down": its top edge does
-    keep = true,        -- finished rolls stay until a newer roll starts, then linger
-    linger = 15,        -- seconds a finished roll stays on the panel (see keep)
-    historySize = 20,
+    size = nil,         -- { w, h }; nil = default size
+    linger = 15,        -- seconds before a finished roll collapses to one line
+    historySize = 30,   -- finished rolls kept in the list
     summary = false,    -- one chat line when a roll finishes
     debug = false,
-    history = {},
+    history = {},       -- the finished rolls in the list, in drop order
 }
 
 local function LoadSettings()
     if type(RollCallDB) ~= "table" then RollCallDB = {} end
+    if (RollCallDB.version or 1) < DB_VERSION then
+        -- Version 1 saved rolls in another order and shape; start the list fresh.
+        RollCallDB.history = nil
+        RollCallDB.historySize = nil
+        RollCallDB.grow = nil
+        RollCallDB.keep = nil
+        RollCallDB.version = DB_VERSION
+    end
     for key, value in pairs(DEFAULTS) do
         if RollCallDB[key] == nil then
             RollCallDB[key] = type(value) == "table" and {} or value
@@ -73,10 +83,12 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
     end
 end)
 
--- ADDON_LOADED fires once for every addon; ours is ready when the name matches.
+-- ADDON_LOADED fires once for every addon; ours is ready when the name matches. By then
+-- all of our files have run, so ns.Tracker and ns.UI exist.
 ns.On("ADDON_LOADED", function(loadedName)
     if loadedName ~= addonName then return end
     LoadSettings()
+    ns.Tracker:Restore()
     ns.Debug("loaded, version", ns.version)
 end)
 
@@ -90,54 +102,58 @@ local commands = {}
 
 commands.help = function()
     ns.Print("version " .. ns.version .. ". Commands (/rollcall or /rc):")
-    print("  lock, unlock - lock or unlock dragging the panel")
-    print("  reset - put the panel back at its default position")
-    print("  grow up|down - which way the panel gets taller (now " .. ns.db.grow .. ")")
+    print("  show, hide - show or hide the panel (it shows by itself in a party or raid)")
+    print("  lock, unlock - lock or unlock moving and resizing the panel")
+    print("  reset - put the panel back at its default position and size")
     print("  test [scenario] - show a fake roll. Scenarios: mixed, need, pass, tie, stack, two, raid, follow, boss")
     print("    (for example /rc test need, or just /rc need)")
-    print("  clear - remove all rolls from the panel")
-    print("  history - toggle the list of finished rolls")
-    print("  keep on|off - finished rolls stay until the next roll starts (now " .. OnOff(ns.db.keep) .. ")")
-    print("  linger <seconds> - how long finished rolls stay after that (now " .. ns.db.linger .. ")")
+    print("  clear - empty the list")
+    print("  collapse <seconds> - how long a finished roll stays open before it shrinks to one line (now "
+        .. ns.db.linger .. ")")
     print("  summary on|off - one chat line per finished roll (now " .. OnOff(ns.db.summary) .. ")")
     print("  debug on|off - print raw roll data (now " .. OnOff(ns.db.debug) .. ")")
 end
 
+commands.show = function()
+    ns.UI:Show()
+end
+
+commands.hide = function()
+    ns.UI:Hide()
+    ns.Print("panel hidden. /rc show brings it back.")
+end
+
 commands.lock = function()
     ns.db.locked = true
+    ns.UI:Refresh()
     ns.Print("panel locked.")
 end
 
 commands.unlock = function()
     ns.db.locked = false
+    ns.UI:Refresh()
     ns.Print("panel unlocked.")
 end
 
 commands.reset = function()
     ns.db.pos = nil
-    ns.UI:ApplyPosition()
-    ns.Print("panel position reset.")
+    ns.db.size = nil
+    ns.UI:ApplyGeometry()
+    ns.UI:Refresh()
+    ns.Print("panel position and size reset.")
 end
 
-commands.grow = function(arg)
-    if arg ~= "up" and arg ~= "down" then
-        ns.Print("usage: /rc grow up|down. Now " .. ns.db.grow .. ".")
-        return
-    end
-    ns.db.grow = arg
-    ns.UI:ApplyPosition()
-    ns.Print("panel grows " .. arg .. ".")
-end
-
-commands.linger = function(arg)
+commands.collapse = function(arg)
     local seconds = tonumber(arg)
     if not seconds or seconds < 0 or seconds > 600 then
-        ns.Print("usage: /rc linger <seconds>, from 0 to 600. Now " .. ns.db.linger .. ".")
+        ns.Print("usage: /rc collapse <seconds>, from 0 to 600. Now " .. ns.db.linger .. ".")
         return
     end
     ns.db.linger = seconds
-    ns.Print("finished rolls stay for " .. seconds .. " seconds.")
+    ns.UI:Refresh()
+    ns.Print("finished rolls shrink to one line after " .. seconds .. " seconds.")
 end
+commands.linger = commands.collapse -- old name
 
 local function Toggle(key, label)
     return function(arg)
@@ -154,23 +170,16 @@ local function Toggle(key, label)
 end
 
 commands.summary = Toggle("summary", "chat summary")
-commands.keep = function(arg)
-    Toggle("keep", "keep finished rolls until the next roll:")(arg)
-    ns.UI:Refresh()
-end
 commands.debug = Toggle("debug", "debug output")
 
 commands.test = function(arg)
+    ns.UI:Show()
     ns.Test:Run(arg)
 end
 
 commands.clear = function()
     ns.Test:Stop()
     ns.Tracker:Clear()
-end
-
-commands.history = function()
-    ns.UI:ToggleHistory()
 end
 
 -- The game finds slash commands by convention: SLASH_<NAME>1, SLASH_<NAME>2, ... are the
@@ -185,7 +194,7 @@ SlashCmdList["ROLLCALL"] = function(message)
     local run = commands[command]
     if not run and ns.Test:Has(command) then
         -- Shortcut: "/rc need" means "/rc test need".
-        ns.Test:Run(command)
+        commands.test(command)
         return
     end
     if not run then

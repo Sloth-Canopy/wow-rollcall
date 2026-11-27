@@ -91,36 +91,32 @@ Grows with each milestone. Tick through the sections that exist so far.
 - [ ] `/rc linger 30` then `/reload` then `/rc help` still shows 30 (settings are saved)
 - [ ] `/rc banana` says it's an unknown command
 
-### Fake rolls (M3)
+### Panel and fake rolls
 
-- [ ] `/rc test` (mixed): need + greed + pass + one slow roller; need wins
-- [ ] `/rc test need`: everyone needs, highest roll wins
-- [ ] `/rc test pass`: "Everyone passed"
-- [ ] `/rc test tie`
-- [ ] `/rc test stack`: stack count shows
-- [ ] `/rc test`, then `/rc test pass`: the newer roll is on top and stays there after both finish
-- [ ] Run several tests in a row: the panel's bottom edge stays put and it gets taller upward (`/rc grow down` flips that)
-- [ ] `/rc test raid`: 25 players fit
+Solo, out of a group:
+
+- [ ] After login there is no panel (not in a group)
+- [ ] `/rc test`: the panel appears; five players pick one at a time, numbers appear, the Need roller wins with a highlighted row
+- [ ] About 15 seconds after it finishes, the card shrinks to one line (item + winner)
+- [ ] Hover the line: tooltip lists everyone's choice. Click it: full card. Click again: one line
+- [ ] `/rc need`, `/rc pass`, `/rc tie`, `/rc stack`, `/rc raid`: each lands on top of the list; the panel does not change size
+- [ ] `/rc two`: two cards, in drop order
+- [ ] `/rc follow`: second roll lands on top of the first and stays on top after it finishes
+- [ ] `/rc boss`: three cards in drop order; the fourth roll lands on top of all three
+- [ ] Mouse wheel scrolls the list; the thin bar on the right moves; a new roll jumps the list back to the top
 - [ ] Hovering an item icon shows its tooltip; the roll icons look like Blizzard's
-- [ ] Drag the panel, `/reload`, `/rc test`: it reappears where you left it
-- [ ] `/rc lock` stops dragging; `/rc reset` puts it back; `/rc clear` or the X empties it
-
-### Real rolls (M4) — built, needs a dungeon run
-
-- [ ] Dungeon with group loot on, `/rc debug on`: a boss drop shows a correct card
-- [ ] A trash drop shows a card (answers SPEC open question 1)
-- [ ] Note when the roll numbers appear (open question 2)
-- [ ] No errors while rolling during combat (open question 3)
-- [ ] Blizzard's own roll popup still works as normal
-
-### Polish (M5)
-
-- [ ] With `/rc keep off`, finished cards fade after the linger time
-- [ ] `/rc history` (or the History button) lists finished rolls, newest first, and survives `/reload`
-- [ ] Hovering a history line shows who picked what; the X or "Rolls" goes back
-- [ ] `/rc linger 3` makes finished cards go away sooner
-- [ ] `/rc test`: the finished card stays put (no fade) until another roll starts
-- [ ] `/rc test follow`: first result stays, drops below the second roll when it starts, then fades after the linger time; the second stays on top the whole time, including after it finishes
-- [ ] `/rc test boss`: three results stay together; when the fourth roll starts they sit below it and fade together
-- [ ] `/rc keep off`: finished cards fade on their own again
+- [ ] Drag the title bar to move, drag the bottom-right corner to resize; `/reload`, `/rc show`: same place, same size
+- [ ] `/rc lock`: no moving, no resizing, grip gone. `/rc unlock` restores. `/rc reset`: default place and size
+- [ ] `/rc collapse 3`: finished cards shrink after 3 seconds
+- [ ] The X hides the panel and says how to get it back; `/rc show` does
+- [ ] `/rc clear` empties the list ("No rolls yet.")
 - [ ] `/rc summary on` prints one line per finished roll, to you only
+
+### Group behavior and real rolls
+
+- [ ] Joining a party or raid shows the panel; leaving hides it
+- [ ] After the X, joining a group does not show it until `/rc show`
+- [ ] Dungeon with group loot on: boss and trash drops each show a correct card
+- [ ] Finished real rolls are still in the list after `/reload` (fake ones are not)
+- [ ] No errors while rolling during combat
+- [ ] Blizzard's own roll popup still works as normal

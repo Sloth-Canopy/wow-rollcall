@@ -33,28 +33,33 @@ Requires the Forever client (`## Interface: 16001`). No other addons or librarie
 
 ## Use
 
-The panel appears on its own when a roll starts. The newest drop is on top; finished rolls
-stay until the next roll starts, then fade. Click the X to dismiss them sooner.
-Drag it wherever you like; it remembers.
+The panel shows by itself while you are in a party or raid. It is a fixed-size window with
+a scrollable list of rolls, newest on top:
+
+- A roll in progress is a full card: the item, everyone's choice, the roll numbers.
+- A finished roll shrinks to one line (item and winner) after 15 seconds. Hover it to see
+  what everyone picked; click it to open it up again.
+- The last 30 finished rolls stay in the list, across reloads and logins. Scroll with the
+  mouse wheel.
+
+Drag the title bar to move it and the bottom-right corner to resize it. The X hides it
+until `/rc show`.
 
 Try it without a group: `/rc test`
 
 | Command | Does |
 |---|---|
 | `/rc` or `/rc help` | list commands (`/rollcall` works too) |
+| `/rc show` / `/rc hide` | show or hide the panel |
 | `/rc test [scenario]` | fake roll: `mixed`, `need`, `pass`, `tie`, `stack`, `two`, `raid`, `follow`, `boss` |
-| `/rc history` | show or hide the last 20 finished rolls |
-| `/rc clear` | empty the panel |
-| `/rc lock` / `/rc unlock` | lock or unlock dragging |
-| `/rc reset` | default position |
-| `/rc grow up\|down` | which way the panel gets taller (default `up`) |
-| `/rc keep on\|off` | finished rolls stay until the next roll starts (default on) |
-| `/rc linger <seconds>` | how long they stay after that before fading (default 15) |
+| `/rc clear` | empty the list |
+| `/rc lock` / `/rc unlock` | lock or unlock moving and resizing |
+| `/rc reset` | default position and size |
+| `/rc collapse <seconds>` | how long a finished roll stays open before shrinking (default 15) |
 | `/rc summary on\|off` | one chat line, to you only, when a roll finishes (default off) |
 | `/rc debug on\|off` | print raw roll data, for troubleshooting |
 
-Hover an item icon for its tooltip; shift-click it to link the item in chat. In the history
-view, hover a line to see what everyone picked.
+Hover an item icon for its tooltip; shift-click it to link the item in chat.
 
 ## Not in this version
 

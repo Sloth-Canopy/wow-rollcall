@@ -107,15 +107,11 @@ ns.On("LOOT_HISTORY_UPDATE_DROP", function(encounterID, lootListKey)
     ns.Tracker:Apply(roll)
 end)
 
--- The game threw its loot history away (new group, new instance): rolls still open on
--- the panel will never finish, so take them off. Finished cards fade on their own.
+-- The game threw its loot history away (new group, new instance): rolls still open in
+-- our list will never finish, so they go. Finished ones stay in the list.
 ns.On("LOOT_HISTORY_CLEAR_HISTORY", function()
     ns.Debug("game cleared its loot history")
-    for _, roll in ipairs(ns.Tracker:List()) do
-        if roll.phase == "rolling" and roll.key:find("^enc:") then
-            ns.Tracker:Remove(roll.key)
-        end
-    end
+    ns.Tracker:ArchiveLive()
 end)
 
 -- A roll you can take part in started. Only used for the stack size (and, with debug

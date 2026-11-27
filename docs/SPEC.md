@@ -34,50 +34,51 @@ Confirmed in game on 2026-11-26: rolls on **trash / non-boss drops** show up in
 
 ## 2. What the player sees
 
-One movable panel. Each item being rolled on gets a card:
+One movable, resizable panel with a scrollable list of rolls. **The panel never changes
+size on its own**; rolls scroll inside it. The newest drop is at the top.
 
 ```
-+-- RollCall ---------------------------- [H] [x] +
-| [icon] Ironfoe                                   |
-|        (N) Thrallmar .......... 87   <- winner   |
-|        (N) Bigdaddy ........... 42               |
-|        (G) Healbot ............ 91               |
-|        (P) Stabby                                |
-|        ... Sleepy            (hasn't rolled)     |
-|        Thrallmar won - Need 87                   |
-|--------------------------------------------------|
-| [icon] Runecloth x3                              |
-|        (G) Bigdaddy                              |
-|        ... waiting on 4                          |
-+--------------------------------------------------+
++-- RollCall ------------------------------ [x] +
+| [icon] Ironfoe                                |   <- roll in progress: full card
+|        Waiting on 1                           |
+|        (N) Thrallmar .......... 87            |
+|        (N) Bigdaddy ........... 42            |
+|        (G) Healbot                            |
+|        (P) Stabby                             |
+|        ... Sleepy                             |
+|-----------------------------------------------|
+| [i] Hand of Justice            Healbot 99     |   <- finished: one line each
+| [i] Runecloth x3               Bigdaddy 73    |
+| [i] Savage Gladiator Chain     passed         |
+|                                             // |   <- drag corner to resize
++-----------------------------------------------+
 ```
 
-Per card:
+**A roll in progress** is a full card:
 
 1. **Item** — icon, name in its quality color, stack count if more than 1. Hovering the
-   icon shows the normal item tooltip; shift-click links it in chat (same as Blizzard's
-   frames).
-2. **One row per group member** — name in class color plus their choice:
-   Need / Greed / Pass / hasn't rolled yet. Icons are Blizzard's own roll icons
-   (`lootroll-icon-need`, `-greed`, `-pass`), so it looks native.
-3. **Roll number** next to the name once the game reveals it.
-4. **Result line** when the roll ends: "Thrallmar won — Need 87", or "Everyone passed".
-   The winner's row is highlighted.
-5. **Order:** the newest drop is on top. Items that dropped together (one boss's loot)
-   keep their drop order among themselves. A card never moves when its roll finishes;
-   it only moves down when something newer drops.
-6. **A finished card stays until a newer roll starts** ("keep", on by default). From then
-   it stays another **15 seconds** (configurable), then fades out. Several rolls that
-   finished before that newer roll (a boss dropping three items) stay and fade together.
-   With keep off, a finished card fades 15 seconds after it finishes.
+   icon shows the normal item tooltip; shift-click links it in chat.
+2. **Status line** — "Waiting on 2", "Tied", then "Thrallmar won - Need 87" or
+   "Everyone passed".
+3. **One row per group member** — name in class color, their choice (Blizzard's own
+   need / greed / pass icons), and the roll number once the game reveals it. The winner's
+   row is highlighted.
 
-**History view:** the History button (or `/rc history`) switches the panel to a list of the
-last **20** finished rolls, newest first: item, winner, roll. Hover a line for the full
-per-player breakdown. (Not scrollable: 20 lines fit on the panel as they are.)
+**A finished roll** stays a full card for **15 seconds** (configurable), then shrinks to
+one line: small icon, item, winner and roll. Hover the line to see what everyone picked;
+click it to open the full card, click again to shut it.
 
-The panel hides itself when there is nothing to show. It is never shown empty: before the
-first roll of a session there is no panel, and the X dismisses kept results. Kept results
-do not survive `/reload` or logging out (the history does).
+**Order:** newest drop on top. Items that dropped together (one boss's loot) keep their
+drop order among themselves. A card never moves when its roll finishes; it only moves
+down when something newer drops. When a new drop arrives the list jumps back to the top.
+
+**The list is the history.** Nothing fades away: the last **30** finished rolls stay in
+the list, saved across `/reload` and logging out. Scroll with the mouse wheel; a thin bar
+on the right shows where you are. Fake rolls from `/rc test` are not saved.
+
+**When it shows:** only while you are in a party or raid. The X (or `/rc hide`) hides it
+until `/rc show`. `/rc show` and `/rc test` also show it when you are solo, until you
+reload or leave a group.
 
 ### Choices we show
 
@@ -90,20 +91,20 @@ do not survive `/reload` or logging out (the history does).
 | Pass | Pass |
 | NoRoll | hasn't rolled yet |
 
-**Disenchant is not in v1 on the primary path.** Forever's loot-history API has no
-Disenchant state (Classic Era content has no Disenchant roll). The chat fallback (section 4)
-still recognises a Disenchant line if the client ever sends one.
+**Disenchant is not shown.** Forever's loot-history API has no Disenchant state (Classic
+Era content has no Disenchant roll).
 
 ## 3. Behavior
 
 - Tracks **everyone's** rolls, whether or not you looted or can roll.
 - **Does not touch Blizzard's roll popup.** We only read data; no roll buttons of our own.
-- Draggable; position saved; lock toggle.
+- Drag the title bar (or any empty part) to move; drag the bottom-right corner to resize.
+  Position and size are saved. Lock stops both.
 - **Quiet by default.** No chat output unless you ask. Optional one-line summary in your
   own chat frame when a roll finishes (off by default, never sent to other players).
-- Event-driven. No per-frame polling. One shared timer handles fade-outs.
-- Everything lives under one addon table; the only globals are the saved-variables table
-  and the slash commands.
+- Event-driven. No per-frame polling, no repeating timers.
+- Everything lives under one addon table; the only globals are the saved-variables table,
+  the panel frame's name and the slash commands.
 
 ### Slash commands
 
@@ -113,14 +114,12 @@ still recognises a Disenchant line if the client ever sends one.
 | Command | Does |
 |---|---|
 | `/rc` or `/rc help` | list commands |
-| `/rc lock` / `/rc unlock` | lock or unlock dragging |
-| `/rc reset` | put the panel back at its default position |
-| `/rc grow up|down` | which way the panel gets taller. `up` (default): the bottom edge stays put. `down`: the top edge does. Card order does not change: newest drop on top. |
-| `/rc test [scenario]` | fake a roll with made-up players (see section 7) |
-| `/rc clear` | remove all cards from the panel |
-| `/rc history` | toggle the history view |
-| `/rc keep on|off` | finished cards stay until a newer roll starts (default on) |
-| `/rc linger <seconds>` | how long finished cards stay after that (default 15) |
+| `/rc show` / `/rc hide` | show or hide the panel |
+| `/rc lock` / `/rc unlock` | lock or unlock moving and resizing |
+| `/rc reset` | default position and size |
+| `/rc test [scenario]` | fake a roll with made-up players (see section 7); `/rc <scenario>` works too |
+| `/rc clear` | empty the list, saved rolls included |
+| `/rc collapse <seconds>` | how long a finished roll stays a full card (default 15) |
 | `/rc summary on|off` | the optional chat summary line |
 | `/rc debug on|off` | print raw roll data as it arrives (for development) |
 
@@ -159,7 +158,8 @@ Lifecycle: **started → choices arriving → numbers arriving → done (winner 
 - Call `C_LootHistory.GetSortedInfoForDrop(encounterID, lootListKey)` and copy it into the
   roll state. It already gives per-player name, class, choice, roll number and `isWinner`,
   plus `winner` and `allPassed` for the drop.
-- `LOOT_HISTORY_CLEAR_HISTORY` clears our active cards (not our own history list).
+- `LOOT_HISTORY_CLEAR_HISTORY` removes rolls still in progress from our list (they will
+  never finish); finished rolls stay.
 - The drop info has no stack count. We get that from `START_LOOT_ROLL` +
   `GetLootRollItemInfo(rollID)` and match it to the drop by item link. That event only fires
   for rolls *you* are eligible for, so for other rolls the count is simply not shown.
@@ -191,19 +191,18 @@ One account-wide saved variable, `RollCallDB`:
 
 ```lua
 RollCallDB = {
-  version = 1,
+  version = 2,
+  shown = true,                      -- false after the X or /rc hide
   locked = false,
-  pos = { x, y, bottom },            -- left, top and bottom edges; nil = default position
-  grow = "up",                       -- "up" or "down"
-  keep = true,                       -- finished cards stay until a newer roll starts
-  linger = 15,                       -- seconds a finished card stays (after that)
-  historySize = 20,
+  pos = { x, y },                    -- top-left corner; nil = default position
+  size = { w, h },                   -- nil = default size (260 x 300)
+  linger = 15,                       -- seconds before a finished roll collapses
+  historySize = 30,                  -- finished rolls kept in the list
   summary = false,                   -- chat summary line
-  history = { ... },                 -- last N finished rolls
+  debug = false,
+  history = { ... },                 -- the finished rolls, in drop order
 }
 ```
-
-History survives `/reload` and logging out, capped at `historySize`.
 
 ## 6. No libraries
 
@@ -235,6 +234,7 @@ timed steps so you watch choices arrive, then numbers, then the winner.
 - Sharing roll data with other players via addon messages
 - A settings GUI (slash commands only)
 - Countdown bar for the roll timer (would need per-frame updates)
+- Dragging the scrollbar (mouse wheel only)
 
 ## 9. Open questions
 
