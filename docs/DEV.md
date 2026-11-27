@@ -115,7 +115,7 @@ Solo, out of a group:
 ### Easter egg
 
 - [ ] `/rc nick Somename`, then `/rc test nick`: that player's row shows a grey comment after he picks Need, and he wins the cloth with a 3
-- [ ] `/rc nick` prints his tally (fake rolls don't count); `/rc nick off` removes the comments
+- [ ] `/rc nick` says who is being watched; `/rc nick off` removes the comments
 
 ### Group behavior and real rolls
 

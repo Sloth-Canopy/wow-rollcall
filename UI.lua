@@ -571,7 +571,6 @@ ns.Tracker:OnChange(function()
 end)
 
 ns.Tracker:OnFinish(function(roll)
-    ns.CountSuspect(roll)
     -- Redraw once the collapse delay is over, so the card shrinks to its one line.
     C_Timer.After(ns.db.linger + 0.1, function()
         UI:Refresh()
