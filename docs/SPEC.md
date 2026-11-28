@@ -41,14 +41,14 @@ size on its own**; rolls scroll inside it. The newest drop is at the top.
 +-- LootCall ------------------------------ [x] +
 | [icon] Ironfoe                                |   <- roll in progress: full card
 |        Waiting on 1                           |
-|        (N) Popit Likeitshot ..... 87          |
-|        (N) Holy Tuberculosis .... 42          |
-|        (G) Funky Stuff                        |
-|        (P) Natural Angus                      |
-|        ... Dot Mcdot                          |
+|        (N) Torvald Ashgrove ..... 87          |
+|        (N) Mirelle Stonebrook ... 42          |
+|        (G) Odessa Quillfeather                |
+|        (P) Fenwick Mossback                   |
+|        ... Vex Cindermaw                      |
 |-----------------------------------------------|
-| [i] Hand of Justice        Funky Stuff 99     |   <- finished: one line each
-| [i] Runecloth x3     Holy Tuberculosis 73     |
+| [i] Hand of Justice   Odessa Quillfeather 99  |   <- finished: one line each
+| [i] Runecloth x3       Mirelle Stonebrook 73  |
 | [i] Savage Gladiator Chain     passed         |
 |                                             // |   <- drag corner to resize
 +-----------------------------------------------+
@@ -58,7 +58,7 @@ size on its own**; rolls scroll inside it. The newest drop is at the top.
 
 1. **Item** — icon, name in its quality color, stack count if more than 1. Hovering the
    icon shows the normal item tooltip; shift-click links it in chat.
-2. **Status line** — "Waiting on 2", "Tied", then "Popit Likeitshot won - Need 87" or
+2. **Status line** — "Waiting on 2", "Tied", then "Torvald Ashgrove won - Need 87" or
    "Everyone passed".
 3. **One row per group member** — name in class color, their choice (Blizzard's own
    need / greed / pass icons), and the roll number once the game reveals it. The winner's

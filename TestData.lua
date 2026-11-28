@@ -19,11 +19,11 @@ local ITEMS = {
 
 -- Forever characters have a first and a last name.
 local PARTY = {
-    { name = "Popit Likeitshot", class = "PALADIN", isSelf = true },
-    { name = "Holy Tuberculosis", class = "PALADIN" },
-    { name = "Funky Stuff", class = "PRIEST" },
-    { name = "Natural Angus", class = "DRUID" },
-    { name = "Dot Mcdot", class = "WARLOCK" },
+    { name = "Torvald Ashgrove", class = "WARRIOR", isSelf = true },
+    { name = "Mirelle Stonebrook", class = "PALADIN" },
+    { name = "Odessa Quillfeather", class = "PRIEST" },
+    { name = "Fenwick Mossback", class = "DRUID" },
+    { name = "Vex Cindermaw", class = "WARLOCK" },
 }
 
 -- Raid test: the party of five, plus 20 more made from these first and last names.
@@ -199,8 +199,8 @@ end
 -- Easter egg (/lc nick): everyone greeds a stack of cloth; the usual suspect needs it.
 scenarios.nick = function()
     local members = { unpack(PARTY) }
-    -- The suspect takes Dot Mcdot's place (the last slot). With no suspect set,
-    -- Dot does the needing himself.
+    -- The suspect takes the last member's place. With no suspect set, that member
+    -- does the needing.
     members[#members] = { name = ns.SuspectName() or members[#members].name, class = members[#members].class }
     if not ns.db.suspect.name then
         ns.Print("no suspect set, so this shows nothing special. Set one with /lc nick <character name>.")

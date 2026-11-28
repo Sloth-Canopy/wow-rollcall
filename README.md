@@ -75,3 +75,7 @@ Hover an item icon for its tooltip; shift-click it to link the item in chat.
 - [docs/SPEC.md](docs/SPEC.md) — what it does and how the data flows
 - [docs/PLAN.md](docs/PLAN.md) — milestones and decisions
 - [docs/DEV.md](docs/DEV.md) — install loop, debugging tools, test checklist
+
+## License
+
+[MIT](LICENSE)
