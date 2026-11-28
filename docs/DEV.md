@@ -120,7 +120,8 @@ Solo, out of a group:
 ### Group behavior and real rolls
 
 - [ ] Joining a party or raid shows the panel; leaving hides it
-- [ ] After the X, joining a group does not show it until `/rc show`
+- [ ] After the X, joining a group does not show it until `/rc show`; a chat line says the panel is hidden
+- [ ] That chat line appears once per group, not again on zoning into the dungeon
 - [ ] Dungeon with group loot on: boss and trash drops each show a correct card
 - [ ] Finished real rolls are still in the list after `/reload` (fake ones are not)
 - [ ] No errors while rolling during combat

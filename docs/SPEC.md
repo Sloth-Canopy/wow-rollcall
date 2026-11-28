@@ -41,14 +41,14 @@ size on its own**; rolls scroll inside it. The newest drop is at the top.
 +-- RollCall ------------------------------ [x] +
 | [icon] Ironfoe                                |   <- roll in progress: full card
 |        Waiting on 1                           |
-|        (N) Thrallmar .......... 87            |
-|        (N) Bigdaddy ........... 42            |
-|        (G) Healbot                            |
-|        (P) Stabby                             |
-|        ... Sleepy                             |
+|        (N) Popit Likeitshot ..... 87          |
+|        (N) Holy Tuberculosis .... 42          |
+|        (G) Funky Stuff                        |
+|        (P) Natural Angus                      |
+|        ... Dot Mcdot                          |
 |-----------------------------------------------|
-| [i] Hand of Justice            Healbot 99     |   <- finished: one line each
-| [i] Runecloth x3               Bigdaddy 73    |
+| [i] Hand of Justice        Funky Stuff 99     |   <- finished: one line each
+| [i] Runecloth x3     Holy Tuberculosis 73     |
 | [i] Savage Gladiator Chain     passed         |
 |                                             // |   <- drag corner to resize
 +-----------------------------------------------+
@@ -58,7 +58,7 @@ size on its own**; rolls scroll inside it. The newest drop is at the top.
 
 1. **Item** — icon, name in its quality color, stack count if more than 1. Hovering the
    icon shows the normal item tooltip; shift-click links it in chat.
-2. **Status line** — "Waiting on 2", "Tied", then "Thrallmar won - Need 87" or
+2. **Status line** — "Waiting on 2", "Tied", then "Popit Likeitshot won - Need 87" or
    "Everyone passed".
 3. **One row per group member** — name in class color, their choice (Blizzard's own
    need / greed / pass icons), and the roll number once the game reveals it. The winner's
@@ -79,7 +79,9 @@ on the right shows where you are. Fake rolls from `/rc test` are not saved.
 
 **When it shows:** only while you are in a party or raid. The X (or `/rc hide`) hides it
 until `/rc show`. `/rc show` and `/rc test` also show it when you are solo, until you
-reload or leave a group.
+reload or leave a group. While it is hidden, joining a group prints one reminder in your
+own chat ("the panel is hidden. /rc show brings it back."), so a panel closed weeks ago
+doesn't stay forgotten.
 
 ### Choices we show
 

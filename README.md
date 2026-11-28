@@ -44,7 +44,8 @@ a scrollable list of rolls, newest on top:
   mouse wheel.
 
 Drag the title bar to move it and the bottom-right corner to resize it. The X hides it
-until `/rc show`.
+until `/rc show`. If it is still hidden when you join a group, RollCall reminds you once
+in chat.
 
 Try it without a group: `/rc test`
 

@@ -558,9 +558,17 @@ function UI:Hide()
     UI:Refresh()
 end
 
--- Joining a group shows the panel; leaving one hides it.
+-- Joining a group shows the panel; leaving one hides it. If the panel was hidden with
+-- the X or /rc hide, joining a group says so once, in your own chat only.
+local wasInGroup = false
+
 local function OnGroupChanged()
-    if not IsInGroup() then forced = false end
+    local inGroup = IsInGroup()
+    if not inGroup then forced = false end
+    if inGroup and not wasInGroup and not ns.db.shown then
+        ns.Print("the panel is hidden. /rc show brings it back.")
+    end
+    wasInGroup = inGroup
     UI:Refresh()
 end
 ns.On("GROUP_ROSTER_UPDATE", OnGroupChanged)
