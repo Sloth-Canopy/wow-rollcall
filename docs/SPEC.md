@@ -1,4 +1,4 @@
-# LootCall — Spec (v1)
+# RollRoster — Spec (v1)
 
 A loot-roll HUD for **World of Warcraft: Forever**. Shows what dropped, who picked
 Need / Greed / Pass, the roll numbers, and who won, so nobody has to scroll chat.
@@ -38,7 +38,7 @@ One movable, resizable panel with a scrollable list of rolls. **The panel never 
 size on its own**; rolls scroll inside it. The newest drop is at the top.
 
 ```
-+-- LootCall ------------------------------ [x] +
++-- RollRoster ---------------------------- [x] +
 | [icon] Ironfoe                                |   <- roll in progress: full card
 |        Waiting on 1                           |
 |        (N) Torvald Ashgrove ..... 87          |
@@ -75,12 +75,12 @@ down when something newer drops. When a new drop arrives the list jumps back to 
 
 **The list is the history.** Nothing fades away: the last **30** finished rolls stay in
 the list, saved across `/reload` and logging out. Scroll with the mouse wheel; a thin bar
-on the right shows where you are. Fake rolls from `/lc test` are not saved.
+on the right shows where you are. Fake rolls from `/rr test` are not saved.
 
-**When it shows:** only while you are in a party or raid. The X (or `/lc hide`) hides it
-until `/lc show`. `/lc show` and `/lc test` also show it when you are solo, until you
+**When it shows:** only while you are in a party or raid. The X (or `/rr hide`) hides it
+until `/rr show`. `/rr show` and `/rr test` also show it when you are solo, until you
 reload or leave a group. While it is hidden, joining a group prints one reminder in your
-own chat ("the panel is hidden. /lc show brings it back."), so a panel closed weeks ago
+own chat ("the panel is hidden. /rr show brings it back."), so a panel closed weeks ago
 doesn't stay forgotten.
 
 ### Choices we show
@@ -111,20 +111,20 @@ Era content has no Disenchant roll).
 
 ### Slash commands
 
-`/lootcall` and `/lc` (note: RCLootCouncil also uses `/lc`; if both are ever installed,
-`/lootcall` always works).
+`/rollroster` and `/rr` (note: RCLootCouncil also uses `/rr`; if both are ever installed,
+`/rollroster` always works).
 
 | Command | Does |
 |---|---|
-| `/lc` or `/lc help` | list commands |
-| `/lc show` / `/lc hide` | show or hide the panel |
-| `/lc lock` / `/lc unlock` | lock or unlock moving and resizing |
-| `/lc reset` | default position and size |
-| `/lc test [scenario]` | fake a roll with made-up players (see section 7); `/lc <scenario>` works too |
-| `/lc clear` | empty the list, saved rolls included |
-| `/lc collapse <seconds>` | how long a finished roll stays a full card at least (default 15); the latest drop stays one until the next drop |
-| `/lc summary on|off` | the optional chat summary line |
-| `/lc debug on|off` | print raw roll data as it arrives (for development) |
+| `/rr` or `/rr help` | list commands |
+| `/rr show` / `/rr hide` | show or hide the panel |
+| `/rr lock` / `/rr unlock` | lock or unlock moving and resizing |
+| `/rr reset` | default position and size |
+| `/rr test [scenario]` | fake a roll with made-up players (see section 7); `/rr <scenario>` works too |
+| `/rr clear` | empty the list, saved rolls included |
+| `/rr collapse <seconds>` | how long a finished roll stays a full card at least (default 15); the latest drop stays one until the next drop |
+| `/rr summary on|off` | the optional chat summary line |
+| `/rr debug on|off` | print raw roll data as it arrives (for development) |
 
 ## 4. Where the data comes from
 
@@ -190,12 +190,12 @@ shows what it can.
 
 ## 5. Saved settings
 
-One account-wide saved variable, `LootCallDB`:
+One account-wide saved variable, `RollRosterDB`:
 
 ```lua
-LootCallDB = {
+RollRosterDB = {
   version = 2,
-  shown = true,                      -- false after the X or /lc hide
+  shown = true,                      -- false after the X or /rr hide
   locked = false,
   pos = { x, y },                    -- top-left corner; nil = default position
   size = { w, h },                   -- nil = default size (260 x 300)
@@ -215,12 +215,12 @@ Ace3 becomes worth it the day we want a real options GUI or profiles, which v1 d
 
 ## 7. Test mode
 
-`/lc test` feeds scripted fake rolls through the same Tracker the real source uses, with
+`/rr test` feeds scripted fake rolls through the same Tracker the real source uses, with
 timed steps so you watch choices arrive, then numbers, then the winner.
 
 | Scenario | What it shows |
 |---|---|
-| `/lc test` or `mixed` | need + greed + pass + one slow roller, need wins |
+| `/rr test` or `mixed` | need + greed + pass + one slow roller, need wins |
 | `need` | everyone needs, highest wins |
 | `pass` | everyone passes |
 | `tie` | two top rolls tie, then a winner resolves |
@@ -232,9 +232,9 @@ timed steps so you watch choices arrive, then numbers, then the winner.
 
 ### Easter egg: the usual suspect
 
-Not in `/lc help`. `/lc nick <first name>` (or first and last name) names one friend who is known to roll Need
+Not in `/rr help`. `/rr nick <first name>` (or first and last name) names one friend who is known to roll Need
 on everything. From then on his row gets a small grey comment when he picks ("of course",
-or "is he okay?" on the rare Greed or Pass). `/lc nick off` stops it; `/lc test nick` shows
+or "is he okay?" on the rare Greed or Pass). `/rr nick off` stops it; `/rr test nick` shows
 it with a fake roll.
 
 It is display only, on your own screen: nothing is said in chat, nothing is sent to anyone,

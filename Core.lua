@@ -1,4 +1,4 @@
--- LootCall: Core
+-- RollRoster: Core
 -- The addon table, saved settings, game events and slash commands.
 --
 -- WoW hands every file of an addon the same two values: the addon's folder name and a
@@ -10,13 +10,13 @@ ns.version = "1.0.0"
 
 -- ---------------------------------------------------------------- settings
 
--- LootCallDB is the one saved variable (named in the TOC). The game loads it from disk
+-- RollRosterDB is the one saved variable (named in the TOC). The game loads it from disk
 -- before ADDON_LOADED fires for us and writes it back on logout or /reload.
 local DB_VERSION = 2
 
 local DEFAULTS = {
     version = DB_VERSION,
-    shown = true,       -- false after the X or /lc hide, until /lc show
+    shown = true,       -- false after the X or /rr hide, until /rr show
     locked = false,     -- no dragging or resizing
     pos = nil,          -- { x, y } of the panel's top-left corner; nil = default position
     size = nil,         -- { w, h }; nil = default size
@@ -29,26 +29,26 @@ local DEFAULTS = {
 }
 
 local function LoadSettings()
-    if type(LootCallDB) ~= "table" then LootCallDB = {} end
-    if (LootCallDB.version or 1) < DB_VERSION then
+    if type(RollRosterDB) ~= "table" then RollRosterDB = {} end
+    if (RollRosterDB.version or 1) < DB_VERSION then
         -- Version 1 saved rolls in another order and shape; start the list fresh.
-        LootCallDB.history = nil
-        LootCallDB.historySize = nil
-        LootCallDB.grow = nil
-        LootCallDB.keep = nil
-        LootCallDB.version = DB_VERSION
+        RollRosterDB.history = nil
+        RollRosterDB.historySize = nil
+        RollRosterDB.grow = nil
+        RollRosterDB.keep = nil
+        RollRosterDB.version = DB_VERSION
     end
     for key, value in pairs(DEFAULTS) do
-        if LootCallDB[key] == nil then
-            LootCallDB[key] = type(value) == "table" and {} or value
+        if RollRosterDB[key] == nil then
+            RollRosterDB[key] = type(value) == "table" and {} or value
         end
     end
-    ns.db = LootCallDB
+    ns.db = RollRosterDB
 end
 
 -- ---------------------------------------------------------------- output
 
-local PREFIX = "|cff33ff99LootCall|r: "
+local PREFIX = "|cff33ff99RollRoster|r: "
 
 -- Prints to your own chat frame only. Nothing here is ever sent to other players.
 function ns.Print(...)
@@ -57,7 +57,7 @@ end
 
 function ns.Debug(...)
     if ns.db and ns.db.debug then
-        print("|cff888888LootCall debug|r: " .. string.join(" ", tostringall(...)))
+        print("|cff888888RollRoster debug|r: " .. string.join(" ", tostringall(...)))
     end
 end
 
@@ -95,7 +95,7 @@ end)
 
 -- ---------------------------------------------------------------- the usual suspect
 
--- Easter egg (/lc nick <character>): one friend who is known to roll Need on everything
+-- Easter egg (/rr nick <character>): one friend who is known to roll Need on everything
 -- gets a comment next to his name on the panel. It is drawn on your own screen only;
 -- nothing is said in chat or sent to anyone.
 
@@ -163,12 +163,12 @@ end
 local commands = {}
 
 commands.help = function()
-    ns.Print("version " .. ns.version .. ". Commands (/lootcall or /lc):")
+    ns.Print("version " .. ns.version .. ". Commands (/rollroster or /rr):")
     print("  show, hide - show or hide the panel (it shows by itself in a party or raid)")
     print("  lock, unlock - lock or unlock moving and resizing the panel")
     print("  reset - put the panel back at its default position and size")
     print("  test [scenario] - show a fake roll. Scenarios: mixed, need, pass, tie, stack, two, raid, follow, boss")
-    print("    (for example /lc test need, or just /lc need)")
+    print("    (for example /rr test need, or just /rr need)")
     print("  clear - empty the list")
     print("  collapse <seconds> - how long a finished roll stays open at least; the latest drop stays open until the next one (now "
         .. ns.db.linger .. ")")
@@ -182,7 +182,7 @@ end
 
 commands.hide = function()
     ns.UI:Hide()
-    ns.Print("panel hidden. /lc show brings it back.")
+    ns.Print("panel hidden. /rr show brings it back.")
 end
 
 commands.lock = function()
@@ -208,7 +208,7 @@ end
 commands.collapse = function(arg)
     local seconds = tonumber(arg)
     if not seconds or seconds < 0 or seconds > 600 then
-        ns.Print("usage: /lc collapse <seconds>, from 0 to 600. Now " .. ns.db.linger .. ".")
+        ns.Print("usage: /rr collapse <seconds>, from 0 to 600. Now " .. ns.db.linger .. ".")
         return
     end
     ns.db.linger = seconds
@@ -224,7 +224,7 @@ local function Toggle(key, label)
         elseif arg == "off" then
             ns.db[key] = false
         else
-            ns.Print("usage: /lc " .. key .. " on|off. Now " .. OnOff(ns.db[key]) .. ".")
+            ns.Print("usage: /rr " .. key .. " on|off. Now " .. OnOff(ns.db[key]) .. ".")
             return
         end
         ns.Print(label .. " " .. OnOff(ns.db[key]) .. ".")
@@ -234,7 +234,7 @@ end
 commands.summary = Toggle("summary", "chat summary")
 commands.debug = Toggle("debug", "debug output")
 
--- Not listed in /lc help. It's an easter egg.
+-- Not listed in /rr help. It's an easter egg.
 commands.nick = function(arg)
     local suspect = ns.db.suspect
     -- Left over from an earlier version that kept a tally.
@@ -244,11 +244,11 @@ commands.nick = function(arg)
         ns.Print("the usual suspect is off the hook.")
     elseif arg ~= "" then
         suspect.name = table.concat(Words(arg), " ")
-        ns.Print("now keeping an eye on " .. ns.SuspectName() .. ". Try /lc test nick.")
+        ns.Print("now keeping an eye on " .. ns.SuspectName() .. ". Try /rr test nick.")
     elseif suspect.name then
-        ns.Print("keeping an eye on " .. ns.SuspectName() .. ". /lc nick off stops it.")
+        ns.Print("keeping an eye on " .. ns.SuspectName() .. ". /rr nick off stops it.")
     else
-        ns.Print("usage: /lc nick <first name> or /lc nick <first name> <last name>. /lc nick off stops it.")
+        ns.Print("usage: /rr nick <first name> or /rr nick <first name> <last name>. /rr nick off stops it.")
     end
     ns.UI:Refresh()
 end
@@ -266,20 +266,20 @@ end
 -- The game finds slash commands by convention: SLASH_<NAME>1, SLASH_<NAME>2, ... are the
 -- typed forms, and SlashCmdList["<NAME>"] is the function they run. These globals are
 -- required by that convention.
-SLASH_LOOTCALL1 = "/lootcall"
-SLASH_LOOTCALL2 = "/lc"
+SLASH_ROLLROSTER1 = "/rollroster"
+SLASH_ROLLROSTER2 = "/rr"
 
-SlashCmdList["LOOTCALL"] = function(message)
+SlashCmdList["ROLLROSTER"] = function(message)
     local command, arg = (message or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
     if command == "" then command = "help" end
     local run = commands[command]
     if not run and ns.Test:Has(command) then
-        -- Shortcut: "/lc need" means "/lc test need".
+        -- Shortcut: "/rr need" means "/rr test need".
         commands.test(command)
         return
     end
     if not run then
-        ns.Print("unknown command '" .. command .. "'. Try /lc help.")
+        ns.Print("unknown command '" .. command .. "'. Try /rr help.")
         return
     end
     run(arg)

@@ -1,4 +1,4 @@
--- LootCall: Tracker
+-- RollRoster: Tracker
 -- Holds every roll on the panel, in the order they dropped. Sources (the game's loot
 -- history, test mode) hand it roll tables through Tracker:Apply; the UI listens for
 -- changes and draws whatever is here. The UI never asks the game about rolls itself.
@@ -94,7 +94,7 @@ local function Save()
     local now, clock = GetTime(), time()
     for i = 1, #order do
         local roll = rolls[order[i]]
-        -- Fake rolls from /lc test are not saved.
+        -- Fake rolls from /rr test are not saved.
         if roll.phase == "done" and not roll.key:find("^test:") then
             local entry = {
                 itemLink = roll.itemLink,

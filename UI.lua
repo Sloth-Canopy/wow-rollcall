@@ -1,11 +1,11 @@
--- LootCall: UI
+-- RollRoster: UI
 -- The panel: a fixed-size, resizable window with a scrollable list of rolls, newest drop
 -- on top. It never changes size on its own.
 --   A roll in progress is a full card: the item, a row per player, a status line.
 --   The latest drop stays a full card after it finishes. Once something newer drops,
 --   a finished roll shrinks to one line (item, winner) after the collapse delay.
 --   Click a finished roll to open it up or shut it again; hover a line for the details.
--- Shown only while you are in a party or raid (or after /lc show or /lc test).
+-- Shown only while you are in a party or raid (or after /rr show or /rr test).
 -- Redraws whenever the Tracker changes.
 local _, ns = ...
 
@@ -41,7 +41,7 @@ ns.CHOICES = CHOICES
 
 local panel
 local cards = {}
-local forced = false   -- shown although not in a group (/lc show, /lc test)
+local forced = false   -- shown although not in a group (/rr show, /rr test)
 local topKey           -- key of the roll at the top of the list at the last redraw
 
 -- ---------------------------------------------------------------- helpers
@@ -198,7 +198,7 @@ end
 
 local function CreatePanel()
     -- "BackdropTemplate" gives the frame SetBackdrop (background + border).
-    local frame = CreateFrame("Frame", "LootCallPanel", UIParent, "BackdropTemplate")
+    local frame = CreateFrame("Frame", "RollRosterPanel", UIParent, "BackdropTemplate")
     frame:SetSize(DEFAULT_WIDTH, DEFAULT_HEIGHT)
     frame:SetFrameStrata("MEDIUM")
     frame:SetClampedToScreen(true)
@@ -234,15 +234,15 @@ local function CreatePanel()
 
     local title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
     title:SetPoint("TOPLEFT", PAD, -7)
-    title:SetText("LootCall")
+    title:SetText("RollRoster")
 
-    -- X hides the panel until /lc show.
+    -- X hides the panel until /rr show.
     local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     close:SetSize(20, 20)
     close:SetPoint("TOPRIGHT", -2, -2)
     close:SetScript("OnClick", function()
         UI:Hide()
-        ns.Print("panel hidden. /lc show brings it back.")
+        ns.Print("panel hidden. /rr show brings it back.")
     end)
 
     -- The list: a scroll frame shows a window onto "content", which holds the cards and
@@ -544,14 +544,14 @@ end
 
 -- ---------------------------------------------------------------- showing and hiding
 
--- /lc show, /lc test: show the panel now, in a group or not.
+-- /rr show, /rr test: show the panel now, in a group or not.
 function UI:Show()
     ns.db.shown = true
     forced = true
     UI:Refresh()
 end
 
--- /lc hide, the X: keep the panel away until /lc show.
+-- /rr hide, the X: keep the panel away until /rr show.
 function UI:Hide()
     ns.db.shown = false
     forced = false
@@ -559,14 +559,14 @@ function UI:Hide()
 end
 
 -- Joining a group shows the panel; leaving one hides it. If the panel was hidden with
--- the X or /lc hide, joining a group says so once, in your own chat only.
+-- the X or /rr hide, joining a group says so once, in your own chat only.
 local wasInGroup = false
 
 local function OnGroupChanged()
     local inGroup = IsInGroup()
     if not inGroup then forced = false end
     if inGroup and not wasInGroup and not ns.db.shown then
-        ns.Print("the panel is hidden. /lc show brings it back.")
+        ns.Print("the panel is hidden. /rr show brings it back.")
     end
     wasInGroup = inGroup
     UI:Refresh()
@@ -583,7 +583,7 @@ ns.Tracker:OnFinish(function(roll)
     C_Timer.After(ns.db.linger + 0.1, function()
         UI:Refresh()
     end)
-    -- Optional chat line (/lc summary on). Printed to you only.
+    -- Optional chat line (/rr summary on). Printed to you only.
     if ns.db.summary then
         ns.Print(roll.itemLink .. ": " .. StatusText(roll))
     end

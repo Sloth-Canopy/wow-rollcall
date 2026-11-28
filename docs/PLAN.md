@@ -1,4 +1,4 @@
-# LootCall — Plan
+# RollRoster — Plan
 
 How we get from an empty folder to the addon in [SPEC.md](SPEC.md). One commit per
 milestone. Nothing is pushed anywhere without asking.
@@ -20,12 +20,12 @@ Status: **all milestones done.** Real rolls checked in a dungeon run on 2026-11-
 
 ```
 wow-rollcall/
-  LootCall.toc
+  RollRoster.toc
   Core.lua          addon table, events, saved variables, slash commands
   Tracker.lua       roll state and saved history
   Source.lua        real rolls from the loot history API (chat parser later, if needed)
   UI.lua            panel, cards, rows, fade, history view
-  TestData.lua      /lc test scenarios
+  TestData.lua      /rr test scenarios
   scripts/deploy.sh copies the addon files into the game's AddOns folder
   docs/SPEC.md  docs/PLAN.md  docs/DEV.md
   README.md
@@ -42,22 +42,22 @@ of an addon the same private table; that is how files share code without globals
 SPEC + PLAN. **Stop here until you OK them.**
 
 ### M2 — Skeleton
-- `LootCall.toc`, `Core.lua` with the event frame, `LootCallDB` defaults, `/lootcall` + `/lc`.
+- `RollRoster.toc`, `Core.lua` with the event frame, `RollRosterDB` defaults, `/rollroster` + `/rr`.
 - `scripts/deploy.sh` and `docs/DEV.md`.
-- **Done when:** addon appears in the AddOns list, loads with no errors, `/lc` prints help.
+- **Done when:** addon appears in the AddOns list, loads with no errors, `/rr` prints help.
 
 ### M3 — UI with fake data
 - `Tracker.lua`: roll state store, `Tracker:Apply(roll)`, change callbacks.
 - `UI.lua`: panel, card pool, row pool, winner highlight, result line.
 - `TestData.lua`: the scenarios from SPEC section 7, played with `C_Timer`.
-- **Done when:** every `/lc test` scenario looks right, including two cards at once and the
+- **Done when:** every `/rr test` scenario looks right, including two cards at once and the
   25-player card.
 
 ### M4 — Real rolls
 - History-API source: `LOOT_HISTORY_UPDATE_DROP` → `GetSortedInfoForDrop` → `Tracker:Apply`.
 - Stack count from `START_LOOT_ROLL`.
 - Secret-value guard on everything read from the game.
-- `/lc debug` prints raw drop info.
+- `/rr debug` prints raw drop info.
 - **Done when:** one real dungeon run with group loot shows correct cards, and the three open
   questions in SPEC section 9 are answered.
 - **Branch point:** if trash drops don't come through the API, add M4b — the chat-parser
@@ -78,16 +78,16 @@ Install steps, command list, screenshot placeholders.
 `/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/`
 (Windows: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`)
 
-**CurseForge:** the other addons in that folder are managed by the CurseForge app. LootCall
+**CurseForge:** the other addons in that folder are managed by the CurseForge app. RollRoster
 is copied in by hand, so CurseForge should just list it as an unmanaged addon and leave it
-alone. `deploy.sh` only ever writes inside `AddOns/LootCall/`, never touches the other
+alone. `deploy.sh` only ever writes inside `AddOns/RollRoster/`, never touches the other
 folders. BugSack and BugGrabber can be installed through CurseForge like everything else.
 
 **Why a copy script and not a symlink:** the game runs on Windows and cannot follow a link
 that points into the WSL filesystem. The alternatives are moving the repo onto `/mnt/c`
 (slow git, permission noise) or a Windows-side link to a `\\wsl.localhost\...` path (needs
 admin and tends to break). `scripts/deploy.sh` copies just the `.toc` and `.lua` files into
-`AddOns/LootCall/` with `rsync`, takes well under a second, and keeps `docs/` and `.git` out
+`AddOns/RollRoster/` with `rsync`, takes well under a second, and keeps `docs/` and `.git` out
 of the game folder. Loop is: edit → `./scripts/deploy.sh` → `/reload` in game.
 
 **Tools to install in game:** BugSack + BugGrabber (catch Lua errors instead of losing them).
@@ -106,5 +106,5 @@ offer to install `lua5.1` for syntax checks before each deploy if you want that 
 | Trash drops missing from `C_LootHistory` | Did not happen: checked in game, trash drops are covered. |
 | Secret values during combat | Single guard function; treat secret as unknown. |
 | Forever patches change the interface number | TOC bump; addon shows as "out of date" until then but still loads if that setting is on. |
-| `/lc` clashes with another addon | `/lootcall` always works. |
-| I get an API detail wrong (I can't run the game) | Small milestones, `/lc debug`, BugSack. |
+| `/rr` clashes with another addon | `/rollroster` always works. |
+| I get an API detail wrong (I can't run the game) | Small milestones, `/rr debug`, BugSack. |
