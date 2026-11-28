@@ -1,5 +1,5 @@
--- RollCall: TestData
--- /rc test: plays scripted fake rolls through the Tracker, the same way real rolls will
+-- LootCall: TestData
+-- /lc test: plays scripted fake rolls through the Tracker, the same way real rolls will
 -- arrive, so the panel can be checked without a group. Players pick one at a time, then
 -- the numbers appear, then the winner.
 local _, ns = ...
@@ -196,14 +196,14 @@ scenarios.boss = function()
     Later(longest + 5, scenarios.stack)
 end
 
--- Easter egg (/rc nick): everyone greeds a stack of cloth; the usual suspect needs it.
+-- Easter egg (/lc nick): everyone greeds a stack of cloth; the usual suspect needs it.
 scenarios.nick = function()
     local members = { unpack(PARTY) }
     -- The suspect takes Dot Mcdot's place (the last slot). With no suspect set,
     -- Dot does the needing himself.
     members[#members] = { name = ns.SuspectName() or members[#members].name, class = members[#members].class }
     if not ns.db.suspect.name then
-        ns.Print("no suspect set, so this shows nothing special. Set one with /rc nick <character name>.")
+        ns.Print("no suspect set, so this shows nothing special. Set one with /lc nick <character name>.")
     end
     return Play(ITEMS.runecloth, members, {
         { "greed", 44 }, { "greed", 73 }, { "pass" }, { "greed", 61 }, { "need", 3 },

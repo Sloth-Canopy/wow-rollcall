@@ -1,6 +1,6 @@
-# RollCall
+# LootCall
 
-A loot-roll HUD for **World of Warcraft: Forever**. When group loot drops, RollCall shows a
+A loot-roll HUD for **World of Warcraft: Forever**. When group loot drops, LootCall shows a
 small panel with the item, who picked Need / Greed / Pass, the roll numbers, and who won, so
 you don't have to scroll chat to find out.
 
@@ -19,12 +19,12 @@ _Coming soon._
 
 ## Install
 
-RollCall is not on CurseForge. Copy it in by hand:
+LootCall is not on CurseForge. Copy it in by hand:
 
-1. Put `RollCall.toc` and the `.lua` files in a folder named `RollCall` inside
+1. Put `LootCall.toc` and the `.lua` files in a folder named `LootCall` inside
    `World of Warcraft\_forever_\Interface\AddOns\`.
 2. Restart the game.
-3. Check that **RollCall** is ticked in the AddOns list at character select.
+3. Check that **LootCall** is ticked in the AddOns list at character select.
 
 Working from this repo on WSL, `./scripts/deploy.sh` does step 1 for you; see
 [docs/DEV.md](docs/DEV.md).
@@ -44,22 +44,22 @@ a scrollable list of rolls, newest on top:
   mouse wheel.
 
 Drag the title bar to move it and the bottom-right corner to resize it. The X hides it
-until `/rc show`. If it is still hidden when you join a group, RollCall reminds you once
+until `/lc show`. If it is still hidden when you join a group, LootCall reminds you once
 in chat.
 
-Try it without a group: `/rc test`
+Try it without a group: `/lc test`
 
 | Command | Does |
 |---|---|
-| `/rc` or `/rc help` | list commands (`/rollcall` works too) |
-| `/rc show` / `/rc hide` | show or hide the panel |
-| `/rc test [scenario]` | fake roll: `mixed`, `need`, `pass`, `tie`, `stack`, `two`, `raid`, `follow`, `boss` |
-| `/rc clear` | empty the list |
-| `/rc lock` / `/rc unlock` | lock or unlock moving and resizing |
-| `/rc reset` | default position and size |
-| `/rc collapse <seconds>` | shortest time a finished roll stays open before shrinking (default 15) |
-| `/rc summary on\|off` | one chat line, to you only, when a roll finishes (default off) |
-| `/rc debug on\|off` | print raw roll data, for troubleshooting |
+| `/lc` or `/lc help` | list commands (`/lootcall` works too) |
+| `/lc show` / `/lc hide` | show or hide the panel |
+| `/lc test [scenario]` | fake roll: `mixed`, `need`, `pass`, `tie`, `stack`, `two`, `raid`, `follow`, `boss` |
+| `/lc clear` | empty the list |
+| `/lc lock` / `/lc unlock` | lock or unlock moving and resizing |
+| `/lc reset` | default position and size |
+| `/lc collapse <seconds>` | shortest time a finished roll stays open before shrinking (default 15) |
+| `/lc summary on\|off` | one chat line, to you only, when a roll finishes (default off) |
+| `/lc debug on\|off` | print raw roll data, for troubleshooting |
 
 Hover an item icon for its tooltip; shift-click it to link the item in chat.
 
