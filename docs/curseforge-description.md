@@ -39,7 +39,8 @@ Use `/rollon` or `/ro`.
 
 ## Good to know
 
-- RollOn shows rolls made through the game's group loot system. Loot handed out by a master looter isn't a roll, so it won't appear.
+- RollOn tracks the game's own loot rolls: the Need / Greed / Pass window that comes up when an item drops. It does not track manual `/roll` in chat.
+- Loot handed out by a master looter isn't a roll, so it won't appear.
 - If you close the panel with the X, it stays hidden until `/ro show`. RollOn reminds you in chat the next time you join a group.
 
 ## Feedback

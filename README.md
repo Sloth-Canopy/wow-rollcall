@@ -71,6 +71,7 @@ Hover an item icon for its tooltip; shift-click it to link the item in chat.
 - Its own roll buttons (use Blizzard's popup)
 - Disenchant rolls (the Forever client doesn't report them)
 - Loot council / master looter
+- Manual `/roll` in chat (RollOn tracks the Need / Greed / Pass loot rolls only)
 - A settings window
 
 ## Docs
