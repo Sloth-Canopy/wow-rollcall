@@ -19,7 +19,10 @@ _Coming soon._
 
 ## Install
 
-RollRoster is not on CurseForge. Copy it in by hand:
+Install it from [CurseForge](https://www.curseforge.com/projects/1838092), with the
+CurseForge app or by downloading the zip there.
+
+To copy it in by hand instead:
 
 1. Put `RollRoster.toc` and the `.lua` files in a folder named `RollRoster` inside
    `World of Warcraft\_forever_\Interface\AddOns\`.
