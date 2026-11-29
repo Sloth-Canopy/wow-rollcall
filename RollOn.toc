@@ -1,13 +1,13 @@
 ## Interface: 16001
-## Title: RollRoster
+## Title: RollOn
 ## Notes: Loot roll HUD: who rolled Need, Greed or Pass on each item, the roll numbers, and who won.
 ## Author: Sloth-Canopy
-## Version: 1.0.1
+## Version: 1.1.0
 ## X-License: MIT
 ## X-Curse-Project-ID: 1838092
 ## Category: Item
 ## IconTexture: Interface\Icons\INV_Misc_Dice_01
-## SavedVariables: RollRosterDB
+## SavedVariables: RollOnDB
 
 Core.lua
 Tracker.lua

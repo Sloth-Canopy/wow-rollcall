@@ -1,4 +1,4 @@
--- RollRoster: Source
+-- RollOn: Source
 -- Real rolls. Listens to the game's loot history and hands each drop to the Tracker.
 --
 -- The game fires LOOT_HISTORY_UPDATE_DROP(encounterID, lootListKey) whenever anything
@@ -10,7 +10,7 @@ local _, ns = ...
 
 if not (C_LootHistory and C_LootHistory.GetSortedInfoForDrop and Enum and Enum.EncounterLootDropRollState) then
     ns.On("PLAYER_LOGIN", function()
-        ns.Print("this game client has no loot history; real rolls can't be tracked. /rr test still works.")
+        ns.Print("this game client has no loot history; real rolls can't be tracked. /ro test still works.")
     end)
     return
 end

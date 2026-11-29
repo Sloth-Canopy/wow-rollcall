@@ -1,6 +1,6 @@
-# RollRoster
+# RollOn
 
-A loot-roll HUD for **World of Warcraft: Forever**. When group loot drops, RollRoster shows a
+A loot-roll HUD for **World of Warcraft: Forever**. When group loot drops, RollOn shows a
 small panel with the item, who picked Need / Greed / Pass, the roll numbers, and who won, so
 you don't have to scroll chat to find out.
 
@@ -24,10 +24,10 @@ CurseForge app or by downloading the zip there.
 
 To copy it in by hand instead:
 
-1. Put `RollRoster.toc` and the `.lua` files in a folder named `RollRoster` inside
+1. Put `RollOn.toc` and the `.lua` files in a folder named `RollOn` inside
    `World of Warcraft\_forever_\Interface\AddOns\`.
 2. Restart the game.
-3. Check that **RollRoster** is ticked in the AddOns list at character select.
+3. Check that **RollOn** is ticked in the AddOns list at character select.
 
 Working from this repo on WSL, `./scripts/deploy.sh` does step 1 for you; see
 [docs/DEV.md](docs/DEV.md).
@@ -47,22 +47,22 @@ a scrollable list of rolls, newest on top:
   mouse wheel.
 
 Drag the title bar to move it and the bottom-right corner to resize it. The X hides it
-until `/rr show`. If it is still hidden when you join a group, RollRoster reminds you once
+until `/ro show`. If it is still hidden when you join a group, RollOn reminds you once
 in chat.
 
-Try it without a group: `/rr test`
+Try it without a group: `/ro test`
 
 | Command | Does |
 |---|---|
-| `/rr` or `/rr help` | list commands (`/rollroster` works too) |
-| `/rr show` / `/rr hide` | show or hide the panel |
-| `/rr test [scenario]` | fake roll: `mixed`, `need`, `pass`, `tie`, `stack`, `two`, `raid`, `follow`, `boss` |
-| `/rr clear` | empty the list |
-| `/rr lock` / `/rr unlock` | lock or unlock moving and resizing |
-| `/rr reset` | default position and size |
-| `/rr collapse <seconds>` | shortest time a finished roll stays open before shrinking (default 15) |
-| `/rr summary on\|off` | one chat line, to you only, when a roll finishes (default off) |
-| `/rr debug on\|off` | print raw roll data, for troubleshooting |
+| `/ro` or `/ro help` | list commands (`/rollon` works too) |
+| `/ro show` / `/ro hide` | show or hide the panel |
+| `/ro test [scenario]` | fake roll: `mixed`, `need`, `pass`, `tie`, `stack`, `two`, `raid`, `follow`, `boss` |
+| `/ro clear` | empty the list |
+| `/ro lock` / `/ro unlock` | lock or unlock moving and resizing |
+| `/ro reset` | default position and size |
+| `/ro collapse <seconds>` | shortest time a finished roll stays open before shrinking (default 15) |
+| `/ro summary on\|off` | one chat line, to you only, when a roll finishes (default off) |
+| `/ro debug on\|off` | print raw roll data, for troubleshooting |
 
 Hover an item icon for its tooltip; shift-click it to link the item in chat.
 
